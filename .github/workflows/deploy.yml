@@ -3,11 +3,13 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Diego's posts live in the database, not in the repository: rebuild every hour to bring them in.
-  # GitHub switches a schedule off after 60 days without activity in the repository; it is re-enabled from the Actions tab.
+  # Diego's posts live in the database, not in the repository. The database starts this workflow
+  # itself when a job is published or deleted (supabase/recompilar.sql), through workflow_dispatch.
+  workflow_dispatch:
+  # Fallback only. GitHub runs schedules late and skips most of them: about three runs a day, not 24.
+  # It also switches a schedule off after 60 days without activity in the repository; it is re-enabled from the Actions tab.
   schedule:
     - cron: "17 * * * *"
-  workflow_dispatch:
 
 permissions:
   contents: read

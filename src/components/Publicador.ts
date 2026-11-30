@@ -187,7 +187,7 @@ export function iniciar(raiz: HTMLElement) {
       pintarMiniaturas();
       nuevo.reset();
       otroBarrio.hidden = true;
-      decir(estado, "Publicado. Aparece en la web dentro de la hora.", "bien");
+      decir(estado, "Publicado. Aparece en la web en unos minutos.", "bien");
       cargarLista();
     } catch (error) {
       // Nothing half-published: the photos of a post that did not get saved are removed.
@@ -231,7 +231,7 @@ export function iniciar(raiz: HTMLElement) {
       return decir(avisoLista, error ? explicar(error) : "No se pudo borrar. Avisale a Luca.", "mal");
     }
     await base.storage.from(BALDE).remove(fila.fotos);
-    decir(avisoLista, "Borrado. Desaparece de la web dentro de la hora.", "bien");
+    decir(avisoLista, "Borrado. Desaparece de la web en unos minutos.", "bien");
     cargarLista();
   }
 }

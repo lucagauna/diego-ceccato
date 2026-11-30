@@ -26,7 +26,7 @@ npm run verify    # build + test
 
 ## Deployment
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which builds, tests and publishes to GitHub Pages at the custom domain. The same workflow runs every hour to bring in Diego's new posts.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds, tests and publishes to GitHub Pages at the custom domain. The database starts the same workflow when Diego publishes or deletes a job.
 
 ## Diego's job posts
 
@@ -38,10 +38,13 @@ Diego publishes his finished jobs himself, and nobody reviews them.
 | Upload page | `/publicar-trabajo/` (hidden: never indexed, out of the sitemap, linked from nowhere) | Sign in, pick photos, kind of job, neighbourhood, publish; also lists and deletes posts |
 | Build step | `scripts/traer-trabajos.mjs`, run by `npm run build` and `npm run dev` | Reads the posts, downloads the photos into `public/img/publicados/` and writes `src/data/trabajos.generado.json` (both ignored by git) |
 | Public pages | `/trabajos/` and `/trabajos/<post>/` | Plain HTML built from that file; no JavaScript, and nothing is loaded from the database on a visit |
+| Rebuild trigger | `supabase/recompilar.sql`, run once in the SQL editor | A trigger on `trabajos` asks GitHub to run the deploy workflow when a job is published or deleted |
 
 Things to know:
 
-- **A post goes live on the next build**, at most an hour later. To publish it at once, run the workflow by hand from the Actions tab.
+- **A post goes live on the next build**, a couple of minutes after publishing once the rebuild trigger is installed. To build by hand, run the workflow from the Actions tab.
+- **The rebuild trigger needs a GitHub token**, kept encrypted in the Supabase Vault under the name `github_recompilar` and never in this repository. It is a fine-grained token for this one repository with the Actions permission only. When it expires, posts stop showing within minutes and wait for the scheduled build; replace it with step 2 of `supabase/recompilar.sql` and check with step 6.
+- **The schedule is only a fallback.** GitHub runs it late and skips most runs: about three a day, measured in November 2026, not one an hour.
 - **The build fails if the database cannot be read.** That is on purpose: a failed read must never publish an empty section over the posts that are live. A free Supabase project pauses after a week with too little activity; restore it from the Supabase dashboard and run the workflow again.
 - **GitHub switches the hourly schedule off after 60 days without activity in the repository.** Re-enable it from the Actions tab.
 - **Who may publish** is a list of user ids in `private.autores`, a table the API cannot reach. Sign-ups are off in the dashboard. To add a person: create the user in Authentication → Users, then run step 5 of `supabase/trabajos.sql` with their email.
