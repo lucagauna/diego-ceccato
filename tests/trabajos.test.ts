@@ -33,6 +33,12 @@ test("a typed neighbourhood loses the spaces around and inside it", () => {
   assert.equal(limpiarBarrio("  San   Fernando "), "San Fernando");
 });
 
+test("a place name with quotes or an apostrophe still builds a title and a clean address", () => {
+  const [trabajo] = prepararTrabajos([fila({ barrio: `Barrio "Los Sauces" de D'Elia` })]);
+  assert.equal(trabajo.titulo, `Pintura de interiores en Barrio "Los Sauces" de D'Elia`);
+  assert.match(trabajo.slug, /^[a-z0-9-]+$/);
+});
+
 test("the date is written out in Spanish, on Buenos Aires time", () => {
   assert.equal(fechaLarga("2026-11-18T22:30:00+00:00"), "18 de noviembre de 2026");
   // 01:30 UTC is still the evening before in Buenos Aires.

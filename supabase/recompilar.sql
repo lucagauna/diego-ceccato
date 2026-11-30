@@ -20,8 +20,11 @@ create extension if not exists pg_net with schema extensions;
 -- The token is a GitHub fine-grained personal access token with:
 --   Repository access: only lucagauna/diego-ceccato
 --   Repository permissions: Actions → Read and write (nothing else)
--- With that it can start, cancel and re-run builds of this one repository. It cannot read or change
--- the code, the settings or the secrets.
+-- With that it can start, cancel and re-run builds of this one repository, switch a workflow off or
+-- on, and delete runs, logs, build files and caches. It cannot read or change the code, the settings
+-- or the secrets. Whoever held it could stop the site from updating, not alter what it says.
+-- Give it an expiry you will remember: once it expires the site quietly falls back to the schedule,
+-- and the only trace is a 401 in step 6.
 --
 --   select vault.create_secret('PEGAR-EL-TOKEN-ACA', 'github_recompilar', 'Starts the deploy workflow of diegoceccato.com.ar');
 --

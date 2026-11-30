@@ -170,6 +170,7 @@ export function iniciar(raiz: HTMLElement) {
 
     publicar.disabled = true;
     const subidas: string[] = [];
+    let enDuda = false;
     try {
       for (const [i, { blob }] of elegidas.entries()) {
         decir(estado, `Subiendo foto ${i + 1} de ${elegidas.length}…`);
@@ -180,7 +181,13 @@ export function iniciar(raiz: HTMLElement) {
       }
       decir(estado, "Publicando…");
       const { error } = await base.from("trabajos").insert({ tipo: datos.get("tipo"), barrio, texto: String(datos.get("texto") ?? "").trim(), fotos: subidas });
-      if (error) throw error;
+      if (error) {
+        // A lost answer is not a failed save: on a weak signal the post can be in the database
+        // although the request reports an error. Ask before deciding what happened.
+        const guardado = await estaGuardado(subidas[0]);
+        enDuda = guardado === null;
+        if (!guardado) throw error;
+      }
 
       for (const { vista } of elegidas) URL.revokeObjectURL(vista);
       elegidas.length = 0;
@@ -190,13 +197,25 @@ export function iniciar(raiz: HTMLElement) {
       decir(estado, "Publicado. Aparece en la web en unos minutos.", "bien");
       cargarLista();
     } catch (error) {
-      // Nothing half-published: the photos of a post that did not get saved are removed.
-      if (subidas.length) await base.storage.from(BALDE).remove(subidas);
-      decir(estado, explicar(error as { message?: string }), "mal");
+      if (enDuda) {
+        // Not known whether the post was saved, so its photos stay: a saved post without its
+        // photos would stop the whole site from building.
+        decir(estado, "No pude confirmar si se publicó. Cuando tengas señal, fijate en la lista de abajo antes de publicarlo de nuevo.", "mal");
+      } else {
+        // Nothing half-published: the photos of a post that did not get saved are removed.
+        if (subidas.length) await base.storage.from(BALDE).remove(subidas);
+        decir(estado, explicar(error as { message?: string }), "mal");
+      }
     } finally {
       publicar.disabled = false;
     }
   });
+
+  /** Whether a post with this photo is in the database. Null when the question itself got no answer. */
+  async function estaGuardado(ruta: string): Promise<boolean | null> {
+    const { data, error } = await base.from("trabajos").select("id").contains("fotos", [ruta]).limit(1);
+    return error ? null : (data?.length ?? 0) > 0;
+  }
 
   /* ---------- what is already published ---------- */
 
@@ -230,8 +249,13 @@ export function iniciar(raiz: HTMLElement) {
       boton.disabled = false;
       return decir(avisoLista, error ? explicar(error) : "No se pudo borrar. Avisale a Luca.", "mal");
     }
-    await base.storage.from(BALDE).remove(fila.fotos);
-    decir(avisoLista, "Borrado. Desaparece de la web en unos minutos.", "bien");
+    // The post is gone, but a photo that could not be removed is still reachable by its address: say so.
+    const { data: quitadas, error: sinQuitar } = await base.storage.from(BALDE).remove(fila.fotos);
+    if (sinQuitar || (quitadas?.length ?? 0) < fila.fotos.length) {
+      decir(avisoLista, "Se borró de la web, pero las fotos quedaron guardadas. Avisale a Luca para que las elimine.", "mal");
+    } else {
+      decir(avisoLista, "Borrado. Desaparece de la web en unos minutos.", "bien");
+    }
     cargarLista();
   }
 }

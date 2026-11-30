@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { BASE, RAIZ, leer, existe } from "./entorno.mjs";
+import { BASE, RAIZ, leer, existe, comoHtml } from "./entorno.mjs";
 
 /** What the build brought from the database, so the tests check whatever was built. */
 const { trabajos } = JSON.parse(await readFile(new URL("../src/data/trabajos.generado.json", import.meta.url), "utf8"));
@@ -24,7 +24,8 @@ test("every published job has its own page, linked from the list, with its photo
     assert.ok(lista.includes(`href="${BASE}${ruta}"`), `the list does not link to ${ruta}`);
     const html = await leer(ruta);
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
-    assert.ok(html.includes(trabajo.titulo.replaceAll("&", "&amp;")), `${ruta} does not show its title`);
+    // Diego types the place himself: a name with quotes or an apostrophe must not stop the deploy.
+    assert.ok(html.includes(`>${comoHtml(trabajo.titulo)}</h1>`), `${ruta} does not show its title`);
     for (const attrs of scripts(html)) assert.match(attrs, /type="application\/ld\+json"/, `unexpected script: <script${attrs}>`);
     for (const foto of trabajo.fotos) {
       assert.ok(await existe(`img/publicados/${foto.archivo}`), `photo ${foto.archivo} was not downloaded into the build`);

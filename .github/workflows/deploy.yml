@@ -16,9 +16,11 @@ permissions:
   pages: write
   id-token: write
 
+# A build already running finishes; of the ones waiting, only the newest runs. Cancelling the one
+# in flight would throw away a good deploy whenever the build that replaces it fails.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
