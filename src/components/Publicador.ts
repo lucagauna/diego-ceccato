@@ -171,6 +171,7 @@ export function iniciar(raiz: HTMLElement) {
     publicar.disabled = true;
     const subidas: string[] = [];
     let enDuda = false;
+    let publicado = false;
     try {
       for (const [i, { blob }] of elegidas.entries()) {
         decir(estado, `Subiendo foto ${i + 1} de ${elegidas.length}…`);
@@ -188,6 +189,8 @@ export function iniciar(raiz: HTMLElement) {
         enDuda = guardado === null;
         if (!guardado) throw error;
       }
+      // From here on the post exists: whatever fails next, its photos are never removed.
+      publicado = true;
 
       for (const { vista } of elegidas) URL.revokeObjectURL(vista);
       elegidas.length = 0;
@@ -197,7 +200,9 @@ export function iniciar(raiz: HTMLElement) {
       decir(estado, "Publicado. Aparece en la web en unos minutos.", "bien");
       cargarLista();
     } catch (error) {
-      if (enDuda) {
+      if (publicado) {
+        decir(estado, "Publicado. Aparece en la web en unos minutos.", "bien");
+      } else if (enDuda) {
         // Not known whether the post was saved, so its photos stay: a saved post without its
         // photos would stop the whole site from building.
         decir(estado, "No pude confirmar si se publicó. Cuando tengas señal, fijate en la lista de abajo antes de publicarlo de nuevo.", "mal");
