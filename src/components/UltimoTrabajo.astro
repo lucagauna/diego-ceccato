@@ -1,0 +1,182 @@
+---
+/**
+ * The latest job Diego published for this page's trade, shown large: cover, title, the start of
+ * his text and a few more photos. The next two follow as links. Nothing is rendered when the
+ * trade has no job yet. Built into the HTML at build time: no JavaScript.
+ */
+import { trabajosDe } from "../data/publicados";
+import { ruta } from "../data/sitio";
+
+interface Props {
+  pagina: "pintura" | "arreglos";
+}
+
+const { pagina } = Astro.props;
+const [ultimo, ...siguientes] = trabajosDe(pagina);
+const otros = siguientes.slice(0, 2);
+
+const LARGO_EXTRACTO = 220;
+const extracto = (texto: string) => (texto.length > LARGO_EXTRACTO ? `${texto.slice(0, LARGO_EXTRACTO).trimEnd()}…` : texto);
+const foto = (archivo: string) => ruta(`/img/publicados/${archivo}`);
+---
+
+{
+  ultimo && (
+    <section class:list={["seccion", "ultimo", `ultimo--${pagina}`]} data-ultimo-trabajo>
+      <div class="contenedor">
+        <div class="ultimo__grilla">
+          <a class="ultimo__foto" href={ruta(`/trabajos/${ultimo.slug}/`)}>
+            <img src={foto(ultimo.fotos[0].archivo)} alt="" width={ultimo.fotos[0].ancho} height={ultimo.fotos[0].alto} loading="lazy" decoding="async" />
+          </a>
+          <div>
+            <p class="ultimo__ceja">Último trabajo · {ultimo.fechaLarga}</p>
+            <h2>{ultimo.titulo}</h2>
+            {ultimo.texto && <p class="ultimo__texto">{extracto(ultimo.texto)}</p>}
+            {ultimo.fotos.length > 1 && (
+              <ul class="ultimo__minis">
+                {ultimo.fotos.slice(1, 5).map((f) => (
+                  <li>
+                    <img src={foto(f.archivo)} alt="" width={f.ancho} height={f.alto} loading="lazy" decoding="async" />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a class="ultimo__ir" href={ruta(`/trabajos/${ultimo.slug}/`)}>
+              {ultimo.fotos.length > 1 ? `Ver las ${ultimo.fotos.length} fotos →` : "Ver el trabajo →"}
+            </a>
+          </div>
+        </div>
+        {otros.length > 0 && (
+          <ul class="ultimo__otros">
+            {otros.map((t) => (
+              <li>
+                <a href={ruta(`/trabajos/${t.slug}/`)}>{t.titulo}</a> <span>{t.fechaLarga}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <a class="ultimo__todos" href={ruta("/trabajos/")}>Ver todos los trabajos →</a>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .ultimo {
+    background: var(--imprimacion);
+  }
+
+  .ultimo--pintura {
+    --acento: var(--azul);
+    --acento-fondo: var(--azul);
+    --acento-tinta: #fff;
+  }
+
+  .ultimo--arreglos {
+    --acento: var(--naranja-texto);
+    --acento-fondo: var(--naranja);
+    --acento-tinta: var(--tinta-naranja);
+  }
+
+  .ultimo__grilla {
+    display: grid;
+    gap: 24px 40px;
+    align-items: center;
+  }
+
+  @media (min-width: 720px) {
+    .ultimo__grilla {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+
+  .ultimo__foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radio);
+    background: var(--imprimacion-2);
+  }
+
+  .ultimo__ceja {
+    margin: 0 0 10px;
+    font-size: var(--t-0);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--acento);
+  }
+
+  .ultimo h2 {
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+
+  .ultimo__texto {
+    max-width: var(--medida);
+    font-size: var(--t-1);
+    color: var(--tinta-suave);
+  }
+
+  .ultimo__minis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ultimo__minis img {
+    display: block;
+    width: 64px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .ultimo__ir {
+    display: inline-block;
+    padding: 12px 20px;
+    background: var(--acento-fondo);
+    color: var(--acento-tinta);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radio);
+  }
+
+  .ultimo__ir:hover {
+    text-decoration: underline;
+  }
+
+  .ultimo__otros {
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: none;
+  }
+
+  .ultimo__otros li {
+    padding: 12px 0;
+    border-top: 1px solid var(--linea);
+  }
+
+  .ultimo__otros a {
+    font-weight: 600;
+    color: var(--tinta);
+  }
+
+  .ultimo__otros span {
+    color: var(--tinta-suave);
+  }
+
+  .ultimo__todos {
+    display: inline-block;
+    margin-top: 24px;
+    font-weight: 600;
+    font-size: var(--t-1);
+    color: var(--acento);
+  }
+</style>

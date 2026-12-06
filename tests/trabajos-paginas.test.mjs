@@ -35,6 +35,39 @@ test("every published job has its own page, linked from the list, with its photo
   }
 });
 
+/** Which jobs each service page shows: the repairs page its own trade, the painting page every other. */
+const propiosDe = {
+  "pintura/": (trabajo) => trabajo.tipo !== "arreglos",
+  "arreglos-del-hogar/": (trabajo) => trabajo.tipo === "arreglos",
+};
+
+test("each service page shows its latest job large, the next two as links, and nothing when it has none", async () => {
+  for (const [pagina, esPropio] of Object.entries(propiosDe)) {
+    const propios = trabajos.filter(esPropio);
+    const seccion = (await leer(pagina)).match(/<section[^>]*data-ultimo-trabajo[\s\S]*?<\/section>/)?.[0];
+    if (propios.length === 0) {
+      assert.equal(seccion, undefined, `${pagina} shows a latest job it does not have`);
+      continue;
+    }
+    assert.ok(seccion, `${pagina} does not show its latest job`);
+    const [ultimo, ...siguientes] = propios;
+    assert.ok(seccion.includes(comoHtml(ultimo.titulo)), `${pagina} does not name its latest job`);
+    assert.match(seccion, new RegExp(`<img[^>]*src="${BASE}img/publicados/${ultimo.fotos[0].archivo}"`), `${pagina} does not show the cover of its latest job`);
+    assert.ok(seccion.includes(`href="${BASE}trabajos/${ultimo.slug}/"`), `${pagina} does not link to its latest job`);
+    for (const trabajo of siguientes.slice(0, 2)) assert.ok(seccion.includes(`href="${BASE}trabajos/${trabajo.slug}/"`), `${pagina} does not link to ${trabajo.slug}`);
+    for (const trabajo of siguientes.slice(2)) assert.ok(!seccion.includes(`trabajos/${trabajo.slug}/`), `${pagina} lists more than three jobs`);
+    for (const trabajo of trabajos.filter((t) => !esPropio(t))) assert.ok(!seccion.includes(`trabajos/${trabajo.slug}/`), `${pagina} shows ${trabajo.slug}, of the other page`);
+    assert.ok(seccion.includes(`href="${BASE}trabajos/"`), `${pagina} does not link to all the jobs`);
+  }
+});
+
+test("the header links to the jobs once there is one to show", async () => {
+  for (const pagina of [...publicas, "trabajos/"]) {
+    const cabecera = (await leer(pagina)).match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    assert.equal(cabecera.includes(`href="${BASE}trabajos/"`), hay, `${pagina || "home"} header ${hay ? "does not link" : "links"} to the jobs`);
+  }
+});
+
 test("the jobs section is public only once there is a job to show", async () => {
   const lista = await leer("trabajos/");
   const mapa = await leer("sitemap-0.xml");

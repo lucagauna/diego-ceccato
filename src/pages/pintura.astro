@@ -9,6 +9,7 @@ import Base from "../layouts/Base.astro";
 import BotonWhatsApp from "../components/BotonWhatsApp.astro";
 import Chat from "../components/Chat.astro";
 import AntesDespues from "../components/AntesDespues.astro";
+import UltimoTrabajo from "../components/UltimoTrabajo.astro";
 import { chatPintura } from "../components/Conversaciones";
 import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
 import { negocioHogar } from "../data/schema";
@@ -116,6 +117,8 @@ const preguntas = [
       </div>
     </div>
   </section>
+
+  <UltimoTrabajo pagina="pintura" />
 
   <section class="seccion">
     <div class="contenedor dos">

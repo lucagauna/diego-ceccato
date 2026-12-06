@@ -7,6 +7,7 @@
 import Base from "../layouts/Base.astro";
 import BotonWhatsApp from "../components/BotonWhatsApp.astro";
 import Chat from "../components/Chat.astro";
+import UltimoTrabajo from "../components/UltimoTrabajo.astro";
 import { chatArreglos } from "../components/Conversaciones";
 import { rubros } from "../data/servicios";
 import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
@@ -55,6 +56,8 @@ const zonas = listarZonas("y");
       </div>
     </div>
   </section>
+
+  <UltimoTrabajo pagina="arreglos" />
 
   <a class="puente" href={ruta("/pintura/")}>
     <div class="contenedor puente__fila">
