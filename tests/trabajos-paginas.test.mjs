@@ -35,13 +35,15 @@ test("every published job has its own page, linked from the list, with its photo
   }
 });
 
-test("a shared link to a job previews its first photo", async () => {
+test("a shared link to a job previews its first photo, cut wide and light enough for WhatsApp", async () => {
   for (const trabajo of trabajos) {
     const html = await leer(`trabajos/${trabajo.slug}/`);
-    const [primera] = trabajo.fotos;
-    assert.match(html, new RegExp(`<meta property="og:image" content="${RAIZ}/img/publicados/${primera.archivo}"`), `${trabajo.slug} has no preview photo`);
-    assert.match(html, new RegExp(`<meta property="og:image:width" content="${primera.ancho}"`));
-    assert.match(html, new RegExp(`<meta property="og:image:height" content="${primera.alto}"`));
+    const archivo = `img/publicados/${trabajo.slug}-compartir.jpg`;
+    assert.match(html, new RegExp(`<meta property="og:image" content="${RAIZ}/${archivo}"`), `${trabajo.slug} has no preview photo`);
+    assert.match(html, /<meta property="og:image:width" content="1200"/);
+    assert.match(html, /<meta property="og:image:height" content="630"/);
+    const bytes = await readFile(new URL(`../dist/${archivo}`, import.meta.url));
+    assert.ok(bytes.length < 300_000, `${archivo} weighs ${bytes.length} bytes; WhatsApp drops previews over about 300 KB`);
     assert.match(html, /<meta property="og:image:alt" content="[^"]+"/);
     assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
   }

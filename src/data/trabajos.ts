@@ -16,6 +16,14 @@ export const BALDE = "trabajos";
 export const LADO_MAXIMO = 1600;
 
 export const MAX_FOTOS = 10;
+
+/** Size of the picture shown when a job is shared: the wide card WhatsApp and Facebook expect. */
+export const COMPARTIR = { ancho: 1200, alto: 630 } as const;
+
+/** File of a job's share picture, cut from its first photo at build time. */
+export function archivoCompartir(slug: string): string {
+  return `${slug}-compartir.jpg`;
+}
 export const MAX_TEXTO = 600;
 
 /** The kinds of job, as the database stores them, with the words that open a post's title. */

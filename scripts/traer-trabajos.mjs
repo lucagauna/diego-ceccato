@@ -8,7 +8,8 @@
  * publish an empty section over the posts that are already live.
  */
 import { mkdir, rm, writeFile } from "node:fs/promises";
-import { BALDE, SUPABASE_CLAVE, SUPABASE_URL, direccionFoto, medidasJpeg, prepararTrabajos } from "../src/data/trabajos.ts";
+import sharp from "sharp";
+import { BALDE, COMPARTIR, SUPABASE_CLAVE, SUPABASE_URL, archivoCompartir, direccionFoto, medidasJpeg, prepararTrabajos } from "../src/data/trabajos.ts";
 
 const ESPERA = 30_000;
 const salidaDatos = new URL("../src/data/trabajos.generado.json", import.meta.url);
@@ -41,6 +42,18 @@ for (const trabajo of pendientes) {
     const { ancho, alto } = medidasJpeg(bytes);
     await writeFile(new URL(archivo, salidaFotos), bytes);
     fotos.push({ archivo, ancho, alto });
+    // WhatsApp skips a preview that is tall or heavy, so the first photo gets a wide, light copy:
+    // the whole photo, never cropped, over a blurred and darkened copy of itself.
+    if (fotos.length === 1) {
+      const { ancho: w, alto: h } = COMPARTIR;
+      const fondo = await sharp(bytes).resize(w, h, { fit: "cover" }).blur(40).modulate({ brightness: 0.55 }).toBuffer();
+      const frente = await sharp(bytes).resize(w, h, { fit: "inside" }).toBuffer();
+      const tarjeta = await sharp(fondo)
+        .composite([{ input: frente, gravity: "center" }])
+        .jpeg({ quality: 78, mozjpeg: true })
+        .toBuffer();
+      await writeFile(new URL(archivoCompartir(trabajo.slug), salidaFotos), tarjeta);
+    }
   }
   trabajos.push({ ...trabajo, fotos });
 }
