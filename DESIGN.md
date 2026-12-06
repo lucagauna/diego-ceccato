@@ -199,8 +199,12 @@ Rules:
 - `:focus-visible` ring: 3px `--azul`, 3px offset.
 - Every page has exactly one `h1`. Header links use `aria-current="page"`.
 - Chat panels carry an `aria-label` naming them as an example conversation.
-- No client-side JavaScript except JSON-LD and the before/after script. All
-  content is in the HTML.
+- No client-side JavaScript except JSON-LD, the before/after script and the
+  photo viewer of a job page. All content is in the HTML. The rule keeps the
+  pages fast on a weak phone signal, readable by search engines and whole when
+  a script fails; an exception is allowed only when it keeps all three: a small
+  inline script, on the pages that use it, over markup that already works
+  without it (the viewer opens from plain links to the photo files).
 - Fonts are self-hosted (three woff2 files); no third-party requests.
 - Images declare `width` and `height` and load lazily below the fold.
 

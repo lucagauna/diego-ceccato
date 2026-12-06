@@ -1,10 +1,12 @@
 ---
 /**
  * One job: its title, the date, what Diego wrote and every photo, in the order he chose.
+ * Tapping a photo opens it full screen (VisorFotos); without JavaScript it opens the photo file.
  * Built from the database at build time; the photos are files of the site.
  */
 import Base from "../../layouts/Base.astro";
 import BotonWhatsApp from "../../components/BotonWhatsApp.astro";
+import VisorFotos from "../../components/VisorFotos.astro";
 import { trabajos } from "../../data/publicados";
 import { ruta } from "../../data/sitio";
 import type { Foto, Trabajo } from "../../data/trabajos";
@@ -33,17 +35,20 @@ const descripcion = trabajo.texto ? trabajo.texto.replace(/\s+/g, " ").slice(0, 
       <div class="obra__fotos">
         {
           trabajo.fotos.map((foto, i) => (
-            <img
-              src={ruta(`/img/publicados/${foto.archivo}`)}
-              alt={`${trabajo.titulo}, foto ${i + 1} de ${trabajo.fotos.length}`}
-              width={foto.ancho}
-              height={foto.alto}
-              loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
-            />
+            <a class="obra__ampliar" href={ruta(`/img/publicados/${foto.archivo}`)} data-ampliar={i}>
+              <img
+                src={ruta(`/img/publicados/${foto.archivo}`)}
+                alt={`${trabajo.titulo}, foto ${i + 1} de ${trabajo.fotos.length}`}
+                width={foto.ancho}
+                height={foto.alto}
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            </a>
           ))
         }
       </div>
+      <VisorFotos titulo={trabajo.titulo} fotos={trabajo.fotos} />
 
       <div class="obra__cierre">
         <p>¿Tenés algo parecido para hacer? Mandame una foto y te paso presupuesto.</p>
@@ -78,6 +83,11 @@ const descripcion = trabajo.texto ? trabajo.texto.replace(/\s+/g, " ").slice(0, 
     display: grid;
     gap: 16px;
     margin-top: 28px;
+  }
+
+  .obra__ampliar {
+    display: block;
+    cursor: zoom-in;
   }
 
   .obra__fotos img {

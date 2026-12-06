@@ -26,12 +26,43 @@ test("every published job has its own page, linked from the list, with its photo
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
     // Diego types the place himself: a name with quotes or an apostrophe must not stop the deploy.
     assert.ok(html.includes(`>${comoHtml(trabajo.titulo)}</h1>`), `${ruta} does not show its title`);
-    for (const attrs of scripts(html)) assert.match(attrs, /type="application\/ld\+json"/, `unexpected script: <script${attrs}>`);
+    for (const attrs of scripts(html)) assert.match(attrs, /type="application\/ld\+json"|data-visor-fotos/, `unexpected script: <script${attrs}>`);
     for (const foto of trabajo.fotos) {
       assert.ok(await existe(`img/publicados/${foto.archivo}`), `photo ${foto.archivo} was not downloaded into the build`);
       assert.match(html, new RegExp(`<img[^>]*src="${BASE}img/publicados/${foto.archivo}"[^>]*width="${foto.ancho}"[^>]*height="${foto.alto}"`));
     }
     assert.doesNotMatch(html, /supabase\.co/, "a visitor must never load anything from the database host");
+  }
+});
+
+const scriptsVisor = (html) => [...html.matchAll(/<script([^>]*data-visor-fotos[^>]*)>([\s\S]*?)<\/script>/g)];
+
+test("every photo of a job opens large: a link to its file without JavaScript, and a viewer with a thumbnail per photo", async () => {
+  for (const trabajo of trabajos) {
+    const ruta = `trabajos/${trabajo.slug}/`;
+    const html = await leer(ruta);
+    trabajo.fotos.forEach((foto, i) => {
+      assert.match(html, new RegExp(`<a[^>]*href="${BASE}img/publicados/${foto.archivo}"[^>]*data-ampliar="${i}"`), `${ruta} photo ${i + 1} does not open large`);
+    });
+    const visores = html.match(/<dialog[^>]*data-visor[\s\S]*?<\/dialog>/g) ?? [];
+    assert.equal(visores.length, 1, `${ruta} must have exactly one photo viewer`);
+    const [visor] = visores;
+    assert.ok(visor.includes(comoHtml(trabajo.titulo)), `${ruta} viewer does not name the job`);
+    assert.equal((visor.match(/<img[^>]*src="[^"]*img\/publicados\//g) ?? []).length, trabajo.fotos.length * (trabajo.fotos.length > 1 ? 2 : 1), `${ruta} viewer must hold every photo, plus a thumbnail of each when there is more than one`);
+    assert.equal((visor.match(/data-ir="\d+"/g) ?? []).length, trabajo.fotos.length > 1 ? trabajo.fotos.length : 0);
+  }
+});
+
+test("one small inline script powers the viewer, only on the pages of a job", async () => {
+  for (const trabajo of trabajos) {
+    const encontrados = scriptsVisor(await leer(`trabajos/${trabajo.slug}/`));
+    assert.equal(encontrados.length, 1);
+    const [, attrs, cuerpo] = encontrados[0];
+    assert.doesNotMatch(attrs, /src=/, "the script must be inline");
+    assert.ok(cuerpo.length < 2500, `script is ${cuerpo.length} chars; keep it small`);
+  }
+  for (const pagina of [...publicas, "trabajos/"]) {
+    assert.equal(scriptsVisor(await leer(pagina)).length, 0, `${pagina || "home"} must not ship the viewer`);
   }
 });
 

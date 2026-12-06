@@ -1,0 +1,230 @@
+---
+/**
+ * Full-screen viewer for the photos of a job: one photo at a time on black, swiped on a phone
+ * (native scroll snapping) or moved with arrows and the keyboard on a computer, with the job's
+ * title, a counter and a strip of thumbnails to jump to any photo.
+ *
+ * Opens from the links around the photos of the page (data-ampliar="<index>"). Those links point
+ * at the photo files, so without this script a tap still opens the photo. The phone's back
+ * button, Esc and the close button all close the viewer without leaving the page.
+ *
+ * The site ships no client JavaScript except JSON-LD, the before/after control and this viewer
+ * (DESIGN.md §8). Keep the script small and inline.
+ */
+import type { Foto } from "../data/trabajos";
+import { ruta } from "../data/sitio";
+
+interface Props {
+  titulo: string;
+  fotos: Foto[];
+}
+
+const { titulo, fotos } = Astro.props;
+const src = (foto: Foto) => ruta(`/img/publicados/${foto.archivo}`);
+const varias = fotos.length > 1;
+---
+
+<dialog class="visor" data-visor aria-label={`Fotos: ${titulo}`}>
+  <div class="visor__barra">
+    <span class="visor__titulo">{titulo}</span>
+    {varias && <span class="visor__contador" data-contador></span>}
+    <button type="button" class="visor__cerrar" data-cerrar aria-label="Cerrar">✕</button>
+  </div>
+  <div class="visor__pista" data-pista>
+    {fotos.map((foto, i) => <img src={src(foto)} alt={`Foto ${i + 1} de ${fotos.length}`} width={foto.ancho} height={foto.alto} loading="lazy" decoding="async" />)}
+  </div>
+  {
+    varias && (
+      <>
+        <button type="button" class="visor__flecha visor__flecha--ant" data-paso="-1" aria-label="Foto anterior">‹</button>
+        <button type="button" class="visor__flecha visor__flecha--sig" data-paso="1" aria-label="Foto siguiente">›</button>
+        <div class="visor__minis">
+          {fotos.map((foto, i) => (
+            <button type="button" data-ir={i} aria-label={`Ver foto ${i + 1}`}>
+              <img src={src(foto)} alt="" width="56" height="70" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      </>
+    )
+  }
+</dialog>
+
+<script is:inline data-visor-fotos>
+  (() => {
+    const visor = document.querySelector("[data-visor]");
+    // Without <dialog> support the links open the photo files, as without JavaScript.
+    if (!visor || !visor.showModal) return;
+    const pista = visor.querySelector("[data-pista]");
+    const contador = visor.querySelector("[data-contador]");
+    const minis = [...visor.querySelectorAll("[data-ir]")];
+    const actual = () => Math.round(pista.scrollLeft / pista.clientWidth);
+    const ir = (i, behavior = "smooth") => pista.scrollTo({ left: i * pista.clientWidth, behavior });
+    const pintar = () => {
+      const i = actual();
+      if (contador) contador.textContent = `${i + 1} / ${pista.children.length}`;
+      minis.forEach((b, j) => b.toggleAttribute("data-activa", j === i));
+      minis[i]?.scrollIntoView({ inline: "center", block: "nearest" });
+    };
+    document.querySelectorAll("[data-ampliar]").forEach((a) =>
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        visor.showModal();
+        document.documentElement.style.overflow = "hidden";
+        // An entry of its own, so the phone's back button closes the viewer and stays on the page.
+        history.pushState({ visor: 1 }, "");
+        ir(+a.dataset.ampliar, "instant");
+        pintar();
+      }),
+    );
+    pista.addEventListener("scroll", pintar, { passive: true });
+    minis.forEach((b, j) => b.addEventListener("click", () => ir(j)));
+    visor.querySelectorAll("[data-paso]").forEach((b) => b.addEventListener("click", () => ir(actual() + +b.dataset.paso)));
+    visor.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") ir(actual() + 1);
+      if (e.key === "ArrowLeft") ir(actual() - 1);
+    });
+    visor.querySelector("[data-cerrar]").addEventListener("click", () => history.back());
+    visor.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      history.back();
+    });
+    visor.addEventListener("close", () => (document.documentElement.style.overflow = ""));
+    addEventListener("popstate", () => visor.open && visor.close());
+  })();
+</script>
+
+<style>
+  .visor {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--escenario);
+    color: var(--tiza);
+    overflow: hidden;
+  }
+
+  .visor::backdrop {
+    background: var(--escenario);
+  }
+
+  .visor[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .visor__barra {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px 10px 16px;
+    font-weight: 600;
+  }
+
+  .visor__titulo {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--fuente-titulo);
+    font-size: var(--t-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .visor__cerrar,
+  .visor__flecha {
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .visor__cerrar {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  /* One photo per screen; a phone swipes through them with native scroll snapping. */
+  .visor__pista {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .visor__pista img {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    scroll-snap-align: center;
+  }
+
+  .visor__flecha {
+    position: absolute;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    transform: translateY(-50%);
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  .visor__flecha--ant { left: 16px; }
+  .visor__flecha--sig { right: 16px; }
+
+  /* On a touch screen the swipe does it. */
+  @media (pointer: coarse) {
+    .visor__flecha { display: none; }
+  }
+
+  .visor__minis {
+    flex: none;
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .visor__minis button {
+    flex: none;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: none;
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
+  .visor__minis button[data-activa] {
+    border-color: var(--tiza);
+    opacity: 1;
+  }
+
+  .visor__minis img {
+    display: block;
+    width: 56px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+
+  .visor :focus-visible {
+    outline: 3px solid var(--tiza);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .visor__pista { scroll-behavior: auto; }
+  }
+</style>
