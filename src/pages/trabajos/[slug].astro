@@ -22,9 +22,11 @@ interface Props {
 const { trabajo } = Astro.props;
 const parrafos = trabajo.texto.split(/\n+/).filter((parrafo) => parrafo.trim());
 const descripcion = trabajo.texto ? trabajo.texto.replace(/\s+/g, " ").slice(0, 155) : `${trabajo.titulo}. Fotos del trabajo terminado, ${trabajo.fechaLarga}.`;
+const [primera] = trabajo.fotos;
+const imagen = { ruta: `/img/publicados/${primera.archivo}` as const, ancho: primera.ancho, alto: primera.alto, alt: trabajo.titulo };
 ---
 
-<Base titulo={`${trabajo.titulo} · Diego Ceccato`} descripcion={descripcion} contacto="trabajos">
+<Base titulo={`${trabajo.titulo} · Diego Ceccato`} descripcion={descripcion} contacto="trabajos" imagen={imagen}>
   <article class="seccion">
     <div class="contenedor obra">
       <p class="obra__volver"><a href={ruta("/trabajos/")}>Todos los trabajos</a></p>

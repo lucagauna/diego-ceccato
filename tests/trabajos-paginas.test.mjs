@@ -35,6 +35,18 @@ test("every published job has its own page, linked from the list, with its photo
   }
 });
 
+test("a shared link to a job previews its first photo", async () => {
+  for (const trabajo of trabajos) {
+    const html = await leer(`trabajos/${trabajo.slug}/`);
+    const [primera] = trabajo.fotos;
+    assert.match(html, new RegExp(`<meta property="og:image" content="${RAIZ}/img/publicados/${primera.archivo}"`), `${trabajo.slug} has no preview photo`);
+    assert.match(html, new RegExp(`<meta property="og:image:width" content="${primera.ancho}"`));
+    assert.match(html, new RegExp(`<meta property="og:image:height" content="${primera.alto}"`));
+    assert.match(html, /<meta property="og:image:alt" content="[^"]+"/);
+    assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
+  }
+});
+
 const scriptsVisor = (html) => [...html.matchAll(/<script([^>]*data-visor-fotos[^>]*)>([\s\S]*?)<\/script>/g)];
 
 test("every photo of a job opens large: a link to its file without JavaScript, and a viewer with a thumbnail per photo", async () => {

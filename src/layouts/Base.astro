@@ -11,7 +11,7 @@ import BarraWhatsApp from "../components/BarraWhatsApp.astro";
 import CabeceraPintada from "../components/muestrario/CabeceraPintada.astro";
 import PieMuestra from "../components/muestrario/PieMuestra.astro";
 import { NOMBRE, type Origen } from "../data/contacto";
-import { PREVIEW, ruta } from "../data/sitio";
+import { PREVIEW, ruta, urlAbsoluta } from "../data/sitio";
 
 interface Props {
   titulo: string;
@@ -22,13 +22,14 @@ interface Props {
   datos?: Record<string, unknown>;
   /** Origin for the phone-only WhatsApp bar; it pins the main call to action to the bottom of small screens. */
   contacto?: Origen;
+  /** Photo shown when the page is shared (WhatsApp, Facebook): a site-relative path and its size in pixels. */
+  imagen?: { ruta: `/${string}`; ancho: number; alto: number; alt: string };
 }
 
-
-const { titulo, descripcion, seccion, datos, contacto = "inicio" } = Astro.props;
+const { titulo, descripcion, seccion, datos, contacto = "inicio", imagen } = Astro.props;
 const etiquetaBarra = seccion ? "Pedí presupuesto" : "Escribime por WhatsApp";
 const canonical = new URL(Astro.url.pathname, Astro.site);
-// TODO(task 7): og:image with a real photo of Diego once the originals arrive.
+// TODO(task 7): og:image for the other pages, with a real photo of Diego once the originals arrive.
 ---
 
 <!doctype html>
@@ -51,6 +52,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonical} />
+    {
+      imagen && (
+        <>
+          <meta property="og:image" content={urlAbsoluta(imagen.ruta)} />
+          <meta property="og:image:width" content={String(imagen.ancho)} />
+          <meta property="og:image:height" content={String(imagen.alto)} />
+          <meta property="og:image:alt" content={imagen.alt} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
     {datos && <script is:inline type="application/ld+json" set:html={JSON.stringify(datos)} />}
     <slot name="head" />
   </head>
