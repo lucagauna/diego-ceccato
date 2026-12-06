@@ -51,3 +51,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The schedule hides a broken rebuild trigger: posts still show up, only hours late. On scheduled
+  # builds only, and after the deploy so it never holds one back, this fails (and GitHub sends an
+  # email) when a job published more than 15 minutes ago started no build. See scripts/vigilar-recompilacion.mjs.
+  vigilar:
+    needs: deploy
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/vigilar-recompilacion.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

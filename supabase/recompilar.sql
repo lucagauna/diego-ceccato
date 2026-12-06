@@ -4,10 +4,11 @@
 -- .github/workflows/deploy.yml is not enough, because GitHub runs schedules late and skips most of
 -- them (about three runs a day, measured in November 2026). So the database asks for the build itself.
 --
--- Run once in the Supabase SQL editor, after trabajos.sql. Safe to run again.
+-- Run once in the Supabase SQL editor, after trabajos.sql: not once per post. Safe to run again.
+-- Step 2 is done in the dashboard, not here; step 7 tells whether everything was installed.
 --
--- THIS REPOSITORY IS PUBLIC. The GitHub token never goes in this file: it is typed straight into the
--- SQL editor in step 2 and lives encrypted in the Supabase Vault.
+-- THIS REPOSITORY IS PUBLIC. The GitHub token never goes in this file, nor in the SQL editor, which
+-- keeps a history of what it runs: it is pasted into the Vault screen in step 2 and lives encrypted there.
 
 
 -- 1. The extension that lets the database call a web address. Its functions live in the schema "net".
@@ -15,22 +16,21 @@
 create extension if not exists pg_net with schema extensions;
 
 
--- 2. (Run by hand, once, with the real token in place of the placeholder. Do not save it anywhere else.)
+-- 2. (Nothing to run here. Done once in the dashboard.)
 --
 -- The token is a GitHub fine-grained personal access token with:
 --   Repository access: only lucagauna/diego-ceccato
 --   Repository permissions: Actions → Read and write (nothing else)
+--   Expiration: one year, with a reminder in the calendar a week before it.
 -- With that it can start, cancel and re-run builds of this one repository, switch a workflow off or
 -- on, and delete runs, logs, build files and caches. It cannot read or change the code, the settings
 -- or the secrets. Whoever held it could stop the site from updating, not alter what it says.
--- Give it an expiry you will remember: once it expires the site quietly falls back to the schedule,
--- and the only trace is a 401 in step 6.
+-- Once it expires the site falls back to the schedule, and the scheduled build fails its "vigilar"
+-- job, which makes GitHub send an email (see scripts/vigilar-recompilacion.mjs).
 --
---   select vault.create_secret('PEGAR-EL-TOKEN-ACA', 'github_recompilar', 'Starts the deploy workflow of diegoceccato.com.ar');
---
--- To replace it later (a new token, or the old one expired):
---
---   select vault.update_secret((select id from vault.secrets where name = 'github_recompilar'), 'PEGAR-EL-TOKEN-NUEVO');
+-- Store it in Supabase: Integrations → Vault → Secrets → Add new secret.
+--   Name: github_recompilar    Secret: the token
+-- To replace it later (a new token, or the old one expired), edit that same secret on that screen.
 
 
 -- 3. Ask GitHub to run the deploy workflow. Returns the number of the request, to look it up in step 6.
@@ -116,3 +116,15 @@ for each row execute function private.recompilar_sitio();
 -- 401: the token is wrong or expired.    403: the token lacks the Actions permission.
 -- 404: the token cannot see the repository.    422: the workflow lost its "workflow_dispatch" entry.
 -- Answers are kept for six hours.
+
+
+-- 7. Check that everything above is installed. It must return 1, 1, 2, 1. A 0 in "token" means step 2
+-- is missing; any other 0 means this file was not run. It counts the secret, never shows it.
+
+select
+  (select count(*) from pg_extension where extname = 'pg_net') as pg_net,
+  (select count(*) from vault.secrets where name = 'github_recompilar') as token,
+  (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'private' and p.proname in ('pedir_recompilacion', 'recompilar_sitio')) as funciones,
+  (select count(*) from pg_trigger
+     where tgrelid = 'public.trabajos'::regclass and tgname = 'recompilar_sitio') as disparador;

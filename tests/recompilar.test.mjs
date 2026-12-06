@@ -25,6 +25,21 @@ test("the rebuild script starts the same workflow that deploys the site, on main
   assert.match(flujo, /branches: \[main\]/);
 });
 
+test("the token is loaded from the Vault screen, never typed into the SQL editor, which keeps a history", async () => {
+  const sql = await archivo("supabase/recompilar.sql");
+  assert.doesNotMatch(sql, /vault\.create_secret\(/);
+  assert.doesNotMatch(sql, /vault\.update_secret\(/);
+  assert.match(sql, /Integrations → Vault/);
+  assert.match(sql, /github_recompilar/);
+});
+
+test("the script ends with a check that says whether everything was installed", async () => {
+  const sql = await archivo("supabase/recompilar.sql");
+  for (const pieza of [/extname = 'pg_net'/, /vault\.secrets where name = 'github_recompilar'/, /'pedir_recompilacion', 'recompilar_sitio'/, /tgname = 'recompilar_sitio'/]) {
+    assert.match(sql, pieza);
+  }
+});
+
 test("a job that is published or deleted asks for a build, and a failed request never blocks Diego", async () => {
   const sql = await archivo("supabase/recompilar.sql");
   assert.match(sql, /after insert or update or delete on public\.trabajos/);
