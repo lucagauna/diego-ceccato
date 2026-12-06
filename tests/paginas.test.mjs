@@ -64,6 +64,7 @@ test("no provisional \"Pendiente\" notes ship to production", async () => {
   for (const ruta of ["", "pintura/", "arreglos-del-hogar/"]) {
     const html = await leer(ruta);
     assert.doesNotMatch(html, /data-pendiente|class="pendiente/, `${ruta || "home"} still shows a pending note`);
+    assert.doesNotMatch(html, /esperan la respuesta|respuesta de Diego/i, `${ruta || "home"} tells visitors something is still missing`);
   }
 });
 
