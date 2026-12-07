@@ -10,6 +10,7 @@ import BotonWhatsApp from "../components/BotonWhatsApp.astro";
 import Chat from "../components/Chat.astro";
 import AntesDespues from "../components/AntesDespues.astro";
 import UltimoTrabajo from "../components/UltimoTrabajo.astro";
+import PorLocalidad from "../components/PorLocalidad.astro";
 import { chatPintura } from "../components/Conversaciones";
 import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
 import { negocioHogar } from "../data/schema";
@@ -125,6 +126,7 @@ const preguntas = [
       <div>
         <p class="ceja">Preguntas</p>
         <h2>Lo que todos preguntan antes de escribir.</h2>
+        <PorLocalidad rotulo="Trabajos en:" />
       </div>
       <div class="acordeon">
         {preguntas.map((p) => (

@@ -1,0 +1,87 @@
+---
+/**
+ * A grid of jobs: the cover, the title and the date of each, linking to its page.
+ * Used by the list of every job and by each localidad's page.
+ */
+import { ruta } from "../data/sitio";
+import type { Foto, Trabajo } from "../data/trabajos";
+
+interface Props {
+  trabajos: Trabajo<Foto>[];
+  /** Heading level of each job's title: h2 under the page's h1, h3 under a section's h2. */
+  nivel?: "h2" | "h3";
+}
+
+const { trabajos, nivel: Titulo = "h2" } = Astro.props;
+---
+
+<ul class="obras">
+  {
+    trabajos.map((trabajo, i) => (
+      <li>
+        <a class="obra" href={ruta(`/trabajos/${trabajo.slug}/`)}>
+          <img
+            src={ruta(`/img/publicados/${trabajo.fotos[0].archivo}`)}
+            alt=""
+            width={trabajo.fotos[0].ancho}
+            height={trabajo.fotos[0].alto}
+            loading={i < 3 ? "eager" : "lazy"}
+            decoding="async"
+          />
+          <Titulo>{trabajo.titulo}</Titulo>
+          <p>
+            {trabajo.fechaLarga}
+            {trabajo.fotos.length > 1 && `, ${trabajo.fotos.length} fotos`}
+          </p>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .obras {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 32px 20px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+    /* Lists are held to the reading measure site-wide; this one is a grid of photos. */
+    max-width: none;
+  }
+
+  .obra {
+    display: block;
+    color: var(--tinta);
+    text-decoration: none;
+  }
+
+  .obra img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radio);
+    background: var(--imprimacion);
+  }
+
+  .obra :is(h2, h3) {
+    margin: 12px 0 0;
+    font-size: var(--t-2);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .obra:hover :is(h2, h3) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .obra p {
+    margin: 4px 0 0;
+    color: var(--tinta-suave);
+  }
+</style>

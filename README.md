@@ -34,10 +34,10 @@ Diego publishes his finished jobs himself, and nobody reviews them.
 
 | Piece | Where | What it does |
 |---|---|---|
-| Database | Supabase project `qfadhlmcuwlgpxjukanu`; schema and rules in `supabase/trabajos.sql` | Table `trabajos`, public bucket `trabajos`, and the list of users who may publish |
-| Upload page | `/publicar-trabajo/` (hidden: never indexed, out of the sitemap, linked from nowhere) | Sign in, pick photos, kind of job, neighbourhood, publish; also lists and deletes posts |
+| Database | Supabase project `qfadhlmcuwlgpxjukanu`; schema and rules in `supabase/trabajos.sql`, the `localidad` column in `supabase/localidad.sql` | Table `trabajos`, public bucket `trabajos`, and the list of users who may publish |
+| Upload page | `/publicar-trabajo/` (hidden: never indexed, out of the sitemap, linked from nowhere) | Sign in, pick photos, kind of job, localidad (one of `ZONAS` or "Otro lugar") and an optional barrio, publish; also lists and deletes posts |
 | Build step | `scripts/traer-trabajos.mjs`, run by `npm run build` and `npm run dev` | Reads the posts, downloads the photos into `public/img/publicados/` and writes `src/data/trabajos.generado.json` (both ignored by git) |
-| Public pages | `/trabajos/` and `/trabajos/<post>/` | Plain HTML built from that file; no JavaScript, and nothing is loaded from the database on a visit |
+| Public pages | `/trabajos/`, `/trabajos/<post>/` and `/pintor-en-<localidad>/` | Plain HTML built from that file; no JavaScript, and nothing is loaded from the database on a visit |
 | Rebuild trigger | `supabase/recompilar.sql`, run once in the SQL editor | A trigger on `trabajos` asks GitHub to run the deploy workflow when a job is published or deleted |
 
 Things to know:
@@ -51,3 +51,6 @@ Things to know:
 - **Who may publish** is a list of user ids in `private.autores`, a table the API cannot reach. Sign-ups are off in the dashboard. To add a person: create the user in Authentication → Users, then run step 5 of `supabase/trabajos.sql` with their email.
 - **Only the publishable key is in the code** (`src/data/trabajos.ts`). The secret key and the database password never enter the repository.
 - The jobs section is linked from the footer, listed in the sitemap and in `llms.txt` only once there is a post to show.
+- **A localidad gets its page only while it has a job.** `/pintor-en-tigre/` and the rest are built, linked from `/pintura/`, `/trabajos/` and each job, and listed in the sitemap and `llms.txt` only for a localidad of `ZONAS` with at least one post. A page with nothing of its own would read as spam to search engines. A post from before the `localidad` column counts for a localidad when its barrio is exactly that localidad.
+- **Run `supabase/localidad.sql` before publishing an upload page that asks for the localidad**: that page writes the column. The build reads every column, so it works with or without it.
+- **A post's address never changes**: it is built from the kind of job and the barrio only. The visible title adds the localidad when the barrio is another place ("… en El Zorzal, Tigre").

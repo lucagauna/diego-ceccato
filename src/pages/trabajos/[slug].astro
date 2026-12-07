@@ -7,7 +7,7 @@
 import Base from "../../layouts/Base.astro";
 import BotonWhatsApp from "../../components/BotonWhatsApp.astro";
 import VisorFotos from "../../components/VisorFotos.astro";
-import { trabajos } from "../../data/publicados";
+import { rutaLocalidad, trabajos } from "../../data/publicados";
 import { ruta } from "../../data/sitio";
 import { COMPARTIR, archivoCompartir, type Foto, type Trabajo } from "../../data/trabajos";
 
@@ -28,7 +28,15 @@ const imagen = { ruta: `/img/publicados/${archivoCompartir(trabajo.slug)}` as co
 <Base titulo={`${trabajo.titulo} · Diego Ceccato`} descripcion={descripcion} contacto="trabajos" imagen={imagen}>
   <article class="seccion">
     <div class="contenedor obra">
-      <p class="obra__volver"><a href={ruta("/trabajos/")}>Todos los trabajos</a></p>
+      <p class="obra__volver">
+        <a href={ruta("/trabajos/")}>Todos los trabajos</a>
+        {trabajo.localidad && (
+          <>
+            {" · "}
+            <a href={ruta(rutaLocalidad(trabajo.localidad))}>Más trabajos en {trabajo.localidad}</a>
+          </>
+        )}
+      </p>
       <h1>{trabajo.titulo}</h1>
       <p class="obra__fecha"><time datetime={trabajo.fecha}>{trabajo.fechaLarga}</time></p>
       {parrafos.map((parrafo) => <p class="obra__texto">{parrafo}</p>)}
