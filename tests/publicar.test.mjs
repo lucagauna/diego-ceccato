@@ -16,10 +16,16 @@ test("the upload page takes several photos, the five kinds of job, the localidad
   for (const tipo of ["interiores", "exteriores", "hierro-madera", "grietas-humedad", "arreglos"]) {
     assert.match(html, new RegExp(`<input[^>]*name="tipo"[^>]*value="${tipo}"`), `no choice for ${tipo}`);
   }
-  for (const zona of ["Vicente López", "San Isidro", "San Fernando", "Tigre", "Nordelta", "Benavídez", "Malvinas Argentinas"]) {
-    assert.match(html, new RegExp(`<input[^>]*name="localidad"[^>]*value="${zona}"`), `no choice for ${zona}`);
+  for (const partido of ["Vicente López", "San Isidro", "San Fernando", "Tigre", "Malvinas Argentinas"]) {
+    assert.match(html, new RegExp(`<input[^>]*name="partido"[^>]*value="${partido}"`), `no choice for ${partido}`);
   }
-  assert.match(html, /<input[^>]*name="localidad"[^>]*value="otra"/, "no choice for a place outside the list");
+  assert.match(html, /<input[^>]*name="partido"[^>]*value="otro"/, "no choice for a place outside the list");
+  // Each partido shows its own localidades.
+  const tigre = html.match(/<div[^>]*data-localidades="Tigre"[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? "";
+  for (const localidad of ["General Pacheco", "Nordelta", "Benavídez", "Don Torcuato"]) {
+    assert.match(tigre, new RegExp(`<input[^>]*name="localidad"[^>]*value="${localidad}"`), `Tigre has no choice for ${localidad}`);
+  }
+  assert.doesNotMatch(tigre, /value="Olivos"/, "Tigre shows a localidad of another partido");
   assert.match(html, /<input[^>]*type="text"[^>]*name="barrio"[^>]*maxlength="40"/, "no field for the barrio");
 });
 

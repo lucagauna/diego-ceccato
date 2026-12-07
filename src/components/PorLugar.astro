@@ -1,0 +1,41 @@
+---
+/**
+ * Links to place pages: by default every one that exists. Renders nothing when the list is empty.
+ */
+import { paginasLugar, type PaginaLugar } from "../data/publicados";
+import { ruta } from "../data/sitio";
+
+interface Props {
+  /** The text before the links. */
+  rotulo: string;
+  paginas?: PaginaLugar[];
+}
+
+const { rotulo, paginas = paginasLugar } = Astro.props;
+---
+
+{
+  paginas.length > 0 && (
+    <nav class="por-lugar" aria-label={rotulo.replace(/:$/, "")}>
+      <span>{rotulo}</span>
+      {paginas.map((pagina) => (
+        <a href={ruta(pagina.ruta)}>{pagina.nombre}</a>
+      ))}
+    </nav>
+  )
+}
+
+<style>
+  .por-lugar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 20px 0 0;
+    color: var(--tinta-suave);
+  }
+
+  .por-lugar a {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+</style>

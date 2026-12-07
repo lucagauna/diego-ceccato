@@ -4,7 +4,8 @@
  * who may write. What is published here goes live on the next build of the site.
  */
 import { createClient } from "@supabase/supabase-js";
-import { BALDE, MAX_FOTOS, SUPABASE_CLAVE, SUPABASE_URL, barrioValido, direccionFoto, esLocalidad, fechaLarga, limpiarBarrio, tamanoReducido, tituloDe, type Fila } from "../data/trabajos";
+import { esLocalidadDe, esPartido } from "../data/lugares";
+import { BALDE, MAX_FOTOS, SUPABASE_CLAVE, SUPABASE_URL, barrioValido, direccionFoto, fechaLarga, limpiarBarrio, tamanoReducido, tituloDe, type Fila } from "../data/trabajos";
 
 /** JPEG quality of the uploaded photos: sharp on a phone, a few hundred kilobytes each. */
 const CALIDAD = 0.85;
@@ -153,13 +154,22 @@ export function iniciar(raiz: HTMLElement) {
 
   /* ---------- where ---------- */
 
-  // The barrio is optional inside the list (it defaults to the localidad) and the only place name outside it.
+  // Picking a partido shows its localidades. The barrio is optional inside the list (it defaults to
+  // the localidad) and the only place name outside it.
   const AYUDA_BARRIO = ayudaBarrio.textContent ?? "";
-  nuevo.addEventListener("change", () => {
-    const fuera = new FormData(nuevo).get("localidad") === "otra";
+  const gruposLocalidades = [...raiz.querySelectorAll<HTMLElement>("[data-localidades]")];
+  function mostrarLugar() {
+    const partido = new FormData(nuevo).get("partido");
+    for (const grupo of gruposLocalidades) {
+      const visible = grupo.dataset.localidades === partido;
+      if (!visible) for (const opcion of grupo.querySelectorAll<HTMLInputElement>("input")) opcion.checked = false;
+      grupo.hidden = !visible;
+    }
+    const fuera = partido === "otro";
     campoBarrio.required = fuera;
     ayudaBarrio.textContent = fuera ? "Escribí el barrio o la localidad. Solo el nombre del lugar, sin calle ni número." : AYUDA_BARRIO;
-  });
+  }
+  nuevo.addEventListener("change", mostrarLugar);
 
   /* ---------- publishing ---------- */
 
@@ -167,11 +177,14 @@ export function iniciar(raiz: HTMLElement) {
     evento.preventDefault();
     if (!usuario) return;
     const datos = new FormData(nuevo);
+    const elegido = datos.get("partido");
+    const partido = esPartido(elegido) ? elegido : null;
     const elegida = datos.get("localidad");
-    const localidad = esLocalidad(elegida) ? elegida : null;
+    const localidad = partido && esLocalidadDe(partido, elegida) ? elegida : null;
     const barrio = limpiarBarrio(String(datos.get("barrio") ?? "")) || (localidad ?? "");
 
     if (elegidas.length === 0) return decir(estado, "Elegí al menos una foto.", "mal");
+    if (partido && !localidad) return decir(estado, `Elegí la localidad de ${partido}.`, "mal");
     if (!barrioValido(barrio)) return decir(estado, "Escribí solo el nombre del barrio o la localidad, sin calle ni número.", "mal");
 
     publicar.disabled = true;
@@ -187,7 +200,7 @@ export function iniciar(raiz: HTMLElement) {
         subidas.push(ruta);
       }
       decir(estado, "Publicando…");
-      const { error } = await base.from("trabajos").insert({ tipo: datos.get("tipo"), localidad, barrio, texto: String(datos.get("texto") ?? "").trim(), fotos: subidas });
+      const { error } = await base.from("trabajos").insert({ tipo: datos.get("tipo"), partido, localidad, barrio, texto: String(datos.get("texto") ?? "").trim(), fotos: subidas });
       if (error) {
         // A lost answer is not a failed save: on a weak signal the post can be in the database
         // although the request reports an error. Ask before deciding what happened.
@@ -202,8 +215,7 @@ export function iniciar(raiz: HTMLElement) {
       elegidas.length = 0;
       pintarMiniaturas();
       nuevo.reset();
-      campoBarrio.required = false;
-      ayudaBarrio.textContent = AYUDA_BARRIO;
+      mostrarLugar();
       decir(estado, "Publicado. Aparece en la web en unos minutos.", "bien");
       cargarLista();
     } catch (error) {
@@ -238,7 +250,7 @@ export function iniciar(raiz: HTMLElement) {
     listaVacia.hidden = filas.length > 0;
     lista.replaceChildren(
       ...filas.map((fila) => {
-        const titulo = tituloDe(fila.tipo, fila.barrio, fila.localidad ?? null);
+        const titulo = tituloDe(fila.tipo, fila.barrio, fila.partido ?? null, fila.localidad ?? null);
         const borrar = h("button", { type: "button", className: "boton boton--chico" }, "Borrar");
         borrar.addEventListener("click", () => borrarTrabajo(fila, titulo, borrar));
         return h(

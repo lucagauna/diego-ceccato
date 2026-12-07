@@ -1,0 +1,87 @@
+---
+/**
+ * One page per place with jobs: a partido (every job in it) or a localidad (its own jobs).
+ * A place without jobs gets no page: a page with nothing of its own would be made only for
+ * search engines, and they treat those as spam.
+ */
+import Base from "../layouts/Base.astro";
+import BotonWhatsApp from "../components/BotonWhatsApp.astro";
+import ListaTrabajos from "../components/ListaTrabajos.astro";
+import PorLugar from "../components/PorLugar.astro";
+import { HORARIO } from "../data/contacto";
+import { slugLugar } from "../data/lugares";
+import { paginasLugar, type PaginaLugar } from "../data/publicados";
+import { negocioHogar } from "../data/schema";
+import { ruta } from "../data/sitio";
+
+export function getStaticPaths() {
+  return paginasLugar.map((pagina) => ({ params: { lugar: slugLugar(pagina.nombre) }, props: { pagina } }));
+}
+
+interface Props {
+  pagina: PaginaLugar;
+}
+
+const { pagina } = Astro.props;
+const { nombre, partido, esPartido, trabajos } = pagina;
+const cuantos = trabajos.length === 1 ? "Un trabajo terminado" : `${trabajos.length} trabajos terminados`;
+const localidades = paginasLugar.filter((otra) => !otra.esPartido && otra.partido === partido);
+const delPartido = paginasLugar.find((otra) => otra.esPartido && otra.nombre === partido);
+const otrosPartidos = paginasLugar.filter((otra) => otra.esPartido && otra.nombre !== partido);
+---
+
+<Base
+  titulo={`Pintor en ${nombre} · Diego Ceccato`}
+  descripcion={`Pintor en ${nombre}: fotos de trabajos de pintura y arreglos terminados en ${nombre}. 30 años de oficio en Zona Norte. Presupuesto por WhatsApp.`}
+  seccion="pintura"
+  datos={negocioHogar()}
+  contacto="pintura"
+>
+  <section class="seccion">
+    <div class="contenedor">
+      <p class="ceja">{esPartido ? `Partido de ${nombre}` : `${nombre} · ${partido}`} · Zona Norte</p>
+      <h1>Pintor en {nombre}</h1>
+      <p class="lugar__lead">
+        Pinto casas, departamentos y locales en {nombre} y el resto de Zona Norte hace 30 años. Trabajo solo: el que presupuesta hace el trabajo.
+      </p>
+      <BotonWhatsApp origen="pintura">Pedir presupuesto</BotonWhatsApp>
+      <p class="lugar__horario">{HORARIO}. Mandá una foto y te paso presupuesto.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <h2>{cuantos} en {nombre}</h2>
+      {esPartido && <PorLugar rotulo="Por localidad:" paginas={localidades} />}
+      <ListaTrabajos trabajos={trabajos} nivel="h3" />
+      <p class="lugar__mas">
+        <a href={ruta("/pintura/")}>Todo lo que pinto</a> · <a href={ruta("/trabajos/")}>Todos los trabajos</a>
+      </p>
+      {
+        esPartido ? (
+          <PorLugar rotulo="También en:" paginas={otrosPartidos} />
+        ) : (
+          <PorLugar rotulo="También en:" paginas={[...(delPartido ? [delPartido] : []), ...localidades.filter((otra) => otra.nombre !== nombre)]} />
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lugar__lead {
+    max-width: var(--medida);
+    margin: 12px 0 24px;
+    font-size: var(--t-1);
+    color: var(--tinta-suave);
+  }
+
+  .lugar__horario {
+    margin: 12px 0 0;
+    color: var(--tinta-suave);
+  }
+
+  .lugar__mas {
+    margin: 32px 0 0;
+  }
+</style>

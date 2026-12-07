@@ -5,7 +5,7 @@
  */
 import Base from "../../layouts/Base.astro";
 import ListaTrabajos from "../../components/ListaTrabajos.astro";
-import PorLocalidad from "../../components/PorLocalidad.astro";
+import PorLugar from "../../components/PorLugar.astro";
 import { hayTrabajos, trabajos } from "../../data/publicados";
 ---
 
@@ -22,7 +22,7 @@ import { hayTrabajos, trabajos } from "../../data/publicados";
       <h1>Trabajos terminados en Tigre y Zona Norte</h1>
       <p class="obras__lead">Fotos de trabajos de pintura y arreglos, del más nuevo al más viejo.</p>
 
-      <PorLocalidad rotulo="Por localidad:" />
+      <PorLugar rotulo="Por zona:" />
 
       {hayTrabajos ? <ListaTrabajos trabajos={trabajos} /> : <p class="suave">Todavía no hay trabajos publicados.</p>}
     </div>

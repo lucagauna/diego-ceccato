@@ -5,7 +5,7 @@
  * filter: it carries the privacy reminder and refuses an address as a neighbourhood.
  */
 import Herramienta from "../layouts/Herramienta.astro";
-import { ZONAS } from "../data/contacto";
+import { NOMBRES_PARTIDOS, PARTIDOS } from "../data/lugares";
 import { MAX_FOTOS, MAX_TEXTO } from "../data/trabajos";
 
 /** The kinds of job in Diego's words; the values are the ones the database accepts. */
@@ -66,18 +66,33 @@ const tipos = [
           <legend><span class="paso__num">3</span> Dónde</legend>
           <div class="opciones">
             {
-              ZONAS.map((zona) => (
+              NOMBRES_PARTIDOS.map((partido) => (
                 <label class="opcion">
-                  <input type="radio" name="localidad" value={zona} required />
-                  <span>{zona}</span>
+                  <input type="radio" name="partido" value={partido} required />
+                  <span>{partido}</span>
                 </label>
               ))
             }
             <label class="opcion">
-              <input type="radio" name="localidad" value="otra" required />
+              <input type="radio" name="partido" value="otro" required />
               <span>Otro lugar</span>
             </label>
           </div>
+          {
+            NOMBRES_PARTIDOS.map((partido) => (
+              <div class="localidades" data-localidades={partido} hidden>
+                <p class="campo__rotulo">Localidad de {partido}</p>
+                <div class="opciones">
+                  {PARTIDOS[partido].map((localidad) => (
+                    <label class="opcion">
+                      <input type="radio" name="localidad" value={localidad} />
+                      <span>{localidad}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
           <label class="campo">
             <span class="campo__rotulo">Barrio</span>
             <input type="text" name="barrio" maxlength="40" autocomplete="off" />
@@ -313,6 +328,15 @@ const tipos = [
   }
 
   /* ----- choices ----- */
+  .localidades {
+    margin: 16px 0 0;
+  }
+
+  .localidades .campo__rotulo {
+    display: block;
+    margin: 0 0 8px;
+  }
+
   .opciones {
     display: flex;
     flex-wrap: wrap;

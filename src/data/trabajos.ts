@@ -5,7 +5,7 @@
  * and the tests all import it.
  */
 
-import { ZONAS } from "./contacto.ts";
+import { aSlug, esLocalidadDe, esPartido, lugarDe, type Localidad, type Partido } from "./lugares.ts";
 
 /** The Supabase project. Both values are public by design; the database's own rules do the protecting. */
 export const SUPABASE_URL = "https://qfadhlmcuwlgpxjukanu.supabase.co";
@@ -39,12 +39,6 @@ export const TIPOS = {
 
 export type Tipo = keyof typeof TIPOS;
 
-/** A localidad of the service area: each one with jobs gets its own page. */
-export type Localidad = (typeof ZONAS)[number];
-
-export function esLocalidad(texto: unknown): texto is Localidad {
-  return (ZONAS as readonly unknown[]).includes(texto);
-}
 
 /** A row of the `trabajos` table, as the database returns it. */
 export interface Fila {
@@ -52,8 +46,10 @@ export interface Fila {
   creado: string;
   tipo: Tipo;
   barrio: string;
-  /** One of ZONAS, or null for a place outside the list. Missing on rows from before the column existed. */
-  localidad?: Localidad | null;
+  /** One of PARTIDOS, or null for a place outside the list. Missing on rows from before the column existed. */
+  partido?: string | null;
+  /** A localidad of that partido. */
+  localidad?: string | null;
   texto: string;
   /** Paths inside the bucket, in the order they are shown. */
   fotos: string[];
@@ -72,6 +68,7 @@ export interface Trabajo<F = FotoPendiente> {
   titulo: string;
   tipo: Tipo;
   barrio: string;
+  partido: Partido | null;
   localidad: Localidad | null;
   texto: string;
   fecha: string;
@@ -86,19 +83,27 @@ export interface Foto {
   alto: number;
 }
 
-/** "Pintura de interiores en El Zorzal, Tigre": the localidad is added when the barrio is another place. */
-export function tituloDe(tipo: Tipo, barrio: string, localidad: Localidad | null = null): string {
-  const lugar = localidad && localidad !== barrio ? `${barrio}, ${localidad}` : barrio;
-  return `${TIPOS[tipo]} en ${lugar}`;
+/**
+ * "Pintura de interiores en El Zorzal, General Pacheco", "… en General Pacheco, Tigre":
+ * after the barrio comes the next bigger place that is not the same name.
+ */
+export function tituloDe(tipo: Tipo, barrio: string, partido: string | null = null, localidad: string | null = null): string {
+  const siguiente = localidad && localidad !== barrio ? localidad : partido && partido !== barrio ? partido : null;
+  return `${TIPOS[tipo]} en ${siguiente ? `${barrio}, ${siguiente}` : barrio}`;
 }
 
 /**
- * The localidad of a row: the one Diego picked or, on a row from before he could pick one,
- * its barrio when that is a localidad of the list.
+ * The partido and localidad of a row: the ones Diego picked or, on a row from before he could
+ * pick them, the place its barrio names. A pair the site does not know throws.
  */
-function localidadDe(fila: Fila): Localidad | null {
-  if (fila.localidad != null) return fila.localidad;
-  return esLocalidad(fila.barrio) ? fila.barrio : null;
+function lugarDeFila(fila: Fila, barrio: string): { partido: Partido | null; localidad: Localidad | null } {
+  if (fila.partido == null) {
+    if (fila.localidad != null) throw new Error(`Localidad without partido in post ${fila.id}`);
+    return lugarDe(barrio) ?? { partido: null, localidad: null };
+  }
+  if (!esPartido(fila.partido)) throw new Error(`Unknown partido in post ${fila.id}`);
+  if (fila.localidad != null && !esLocalidadDe(fila.partido, fila.localidad)) throw new Error(`Unknown localidad in post ${fila.id}`);
+  return { partido: fila.partido, localidad: fila.localidad ?? null };
 }
 
 export function limpiarBarrio(barrio: string): string {
@@ -133,20 +138,6 @@ export function direccionFoto(ruta: string): string {
   return `${SUPABASE_URL}/storage/v1/object/public/${BALDE}/${ruta}`;
 }
 
-/** Lowercase words joined by hyphens, without accents: "Villa La Ñata" → "villa-la-nata". */
-export function slugLocalidad(localidad: Localidad): string {
-  return aSlug(localidad);
-}
-
-function aSlug(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 /**
  * Turn the rows into posts, newest first. A row the site does not understand throws:
  * the build must stop rather than publish something broken.
@@ -157,11 +148,10 @@ export function prepararTrabajos(filas: Fila[]): Trabajo[] {
     .map((fila) => {
       if (!(fila.tipo in TIPOS)) throw new Error(`Unknown kind of job "${fila.tipo}" in post ${fila.id}`);
       if (!barrioValido(fila.barrio)) throw new Error(`Invalid neighbourhood in post ${fila.id}`);
-      if (fila.localidad != null && !esLocalidad(fila.localidad)) throw new Error(`Unknown localidad in post ${fila.id}`);
       if (fila.fotos.length < 1 || fila.fotos.length > MAX_FOTOS) throw new Error(`Post ${fila.id} has ${fila.fotos.length} photos`);
       const barrio = limpiarBarrio(fila.barrio);
-      const localidad = localidadDe({ ...fila, barrio });
-      const titulo = tituloDe(fila.tipo, barrio, localidad);
+      const { partido, localidad } = lugarDeFila(fila, barrio);
+      const titulo = tituloDe(fila.tipo, barrio, partido, localidad);
       // Built from the kind of job and the barrio only, so adding the localidad to the title
       // never moves a post that was already shared. The start of the id keeps it unique.
       const slug = `${aSlug(tituloDe(fila.tipo, barrio))}-${fila.id.slice(0, 8)}`;
@@ -171,6 +161,7 @@ export function prepararTrabajos(filas: Fila[]): Trabajo[] {
         titulo,
         tipo: fila.tipo,
         barrio,
+        partido,
         localidad,
         texto: fila.texto.trim(),
         fecha: fila.creado,
