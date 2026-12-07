@@ -59,7 +59,7 @@ test("resena/ takes the client straight to leave a Google review, with a button 
   const html = await leer("resena/");
   const destino = html.match(/<meta http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
   assert.ok(destino?.startsWith("https://"), "no redirect to the review");
-  assert.match(destino, /google\.com|g\.page/);
+  assert.equal(destino, "https://g.page/r/CX6xzdzMziRMEAI/review");
   assert.ok(html.includes(`href="${destino}"`), "no button to the review");
   assert.match(html, /reseña/i);
 });
