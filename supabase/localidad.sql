@@ -25,6 +25,13 @@ set localidad = barrio
 where localidad is null
   and barrio in ('Vicente López', 'San Isidro', 'San Fernando', 'Tigre', 'Nordelta', 'Benavídez', 'Malvinas Argentinas');
 
+-- General Pacheco is part of the Tigre partido.
+
+update public.trabajos
+set localidad = 'Tigre'
+where localidad is null
+  and btrim(lower(barrio)) = 'general pacheco';
+
 -- The rest were published from "Otro lugar". Look at them and, for each barrio inside the list,
 -- write its localidad in place of LOCALIDAD (one of the list, exactly as written above). Example:
 --
