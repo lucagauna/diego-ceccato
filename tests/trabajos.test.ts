@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barrioValido, direccionFoto, fechaLarga, limpiarBarrio, medidasJpeg, prepararTrabajos, tamanoReducido, tituloDe, type Fila } from "../src/data/trabajos.ts";
+import { barrioValido, slugLocalidad, direccionFoto, fechaLarga, limpiarBarrio, medidasJpeg, prepararTrabajos, tamanoReducido, tituloDe, type Fila } from "../src/data/trabajos.ts";
 
 const fila = (cambios: Partial<Fila> = {}): Fila => ({
   id: "a1b2c3d4-0000-4000-8000-000000000001",
@@ -92,4 +92,28 @@ test("the size of a JPEG is read from its header", () => {
 test("a file that is not a JPEG is refused", () => {
   assert.throws(() => medidasJpeg(new Uint8Array([0x89, 0x50, 0x4e, 0x47])));
   assert.throws(() => medidasJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00])));
+});
+
+test("a post knows its localidad: the one Diego picked, or an old post whose barrio is one of the list", () => {
+  const [elegida] = prepararTrabajos([fila({ barrio: "El Zorzal", localidad: "Tigre" })]);
+  assert.equal(elegida.localidad, "Tigre");
+  const [vieja] = prepararTrabajos([fila({ barrio: "San Isidro" })]);
+  assert.equal(vieja.localidad, "San Isidro");
+  const [otra] = prepararTrabajos([fila({ barrio: "Pilar", localidad: null })]);
+  assert.equal(otra.localidad, null);
+  assert.throws(() => prepararTrabajos([fila({ localidad: "Narnia" as Fila["localidad"] })]));
+});
+
+test("the title adds the localidad when the barrio is a different place, and the address stays the same", () => {
+  const [conBarrio] = prepararTrabajos([fila({ barrio: "El Zorzal", localidad: "Tigre", tipo: "exteriores" })]);
+  assert.equal(conBarrio.titulo, "Pintura de exteriores y frentes en El Zorzal, Tigre");
+  assert.equal(conBarrio.slug, "pintura-de-exteriores-y-frentes-en-el-zorzal-a1b2c3d4");
+  const [soloLocalidad] = prepararTrabajos([fila({ barrio: "Tigre", localidad: "Tigre" })]);
+  assert.equal(soloLocalidad.titulo, "Pintura de interiores en Tigre");
+});
+
+test("each localidad has a clean address", () => {
+  assert.equal(slugLocalidad("Vicente López"), "vicente-lopez");
+  assert.equal(slugLocalidad("Benavídez"), "benavidez");
+  assert.equal(slugLocalidad("Malvinas Argentinas"), "malvinas-argentinas");
 });

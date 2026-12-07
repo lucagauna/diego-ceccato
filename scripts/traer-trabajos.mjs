@@ -21,8 +21,9 @@ async function pedir(url, opciones = {}) {
   return respuesta;
 }
 
+// Every column, so the build keeps working on a database that does not have the localidad column yet.
 const filas = await (
-  await pedir(`${SUPABASE_URL}/rest/v1/trabajos?select=id,creado,tipo,barrio,texto,fotos&order=creado.desc`, {
+  await pedir(`${SUPABASE_URL}/rest/v1/trabajos?select=*&order=creado.desc`, {
     headers: { apikey: SUPABASE_CLAVE, Accept: "application/json" },
   })
 ).json();

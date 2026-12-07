@@ -5,6 +5,8 @@
  * and the tests all import it.
  */
 
+import { ZONAS } from "./contacto.ts";
+
 /** The Supabase project. Both values are public by design; the database's own rules do the protecting. */
 export const SUPABASE_URL = "https://qfadhlmcuwlgpxjukanu.supabase.co";
 export const SUPABASE_CLAVE = "sb_publishable_7y7E_Muep0zEmFnc1JTOtA_xgYCSZW5";
@@ -37,12 +39,21 @@ export const TIPOS = {
 
 export type Tipo = keyof typeof TIPOS;
 
+/** A localidad of the service area: each one with jobs gets its own page. */
+export type Localidad = (typeof ZONAS)[number];
+
+export function esLocalidad(texto: unknown): texto is Localidad {
+  return (ZONAS as readonly unknown[]).includes(texto);
+}
+
 /** A row of the `trabajos` table, as the database returns it. */
 export interface Fila {
   id: string;
   creado: string;
   tipo: Tipo;
   barrio: string;
+  /** One of ZONAS, or null for a place outside the list. Missing on rows from before the column existed. */
+  localidad?: Localidad | null;
   texto: string;
   /** Paths inside the bucket, in the order they are shown. */
   fotos: string[];
@@ -61,6 +72,7 @@ export interface Trabajo<F = FotoPendiente> {
   titulo: string;
   tipo: Tipo;
   barrio: string;
+  localidad: Localidad | null;
   texto: string;
   fecha: string;
   fechaLarga: string;
@@ -74,8 +86,19 @@ export interface Foto {
   alto: number;
 }
 
-export function tituloDe(tipo: Tipo, barrio: string): string {
-  return `${TIPOS[tipo]} en ${barrio}`;
+/** "Pintura de interiores en El Zorzal, Tigre": the localidad is added when the barrio is another place. */
+export function tituloDe(tipo: Tipo, barrio: string, localidad: Localidad | null = null): string {
+  const lugar = localidad && localidad !== barrio ? `${barrio}, ${localidad}` : barrio;
+  return `${TIPOS[tipo]} en ${lugar}`;
+}
+
+/**
+ * The localidad of a row: the one Diego picked or, on a row from before he could pick one,
+ * its barrio when that is a localidad of the list.
+ */
+function localidadDe(fila: Fila): Localidad | null {
+  if (fila.localidad != null) return fila.localidad;
+  return esLocalidad(fila.barrio) ? fila.barrio : null;
 }
 
 export function limpiarBarrio(barrio: string): string {
@@ -111,6 +134,10 @@ export function direccionFoto(ruta: string): string {
 }
 
 /** Lowercase words joined by hyphens, without accents: "Villa La Ñata" → "villa-la-nata". */
+export function slugLocalidad(localidad: Localidad): string {
+  return aSlug(localidad);
+}
+
 function aSlug(texto: string): string {
   return texto
     .normalize("NFD")
@@ -130,17 +157,21 @@ export function prepararTrabajos(filas: Fila[]): Trabajo[] {
     .map((fila) => {
       if (!(fila.tipo in TIPOS)) throw new Error(`Unknown kind of job "${fila.tipo}" in post ${fila.id}`);
       if (!barrioValido(fila.barrio)) throw new Error(`Invalid neighbourhood in post ${fila.id}`);
+      if (fila.localidad != null && !esLocalidad(fila.localidad)) throw new Error(`Unknown localidad in post ${fila.id}`);
       if (fila.fotos.length < 1 || fila.fotos.length > MAX_FOTOS) throw new Error(`Post ${fila.id} has ${fila.fotos.length} photos`);
       const barrio = limpiarBarrio(fila.barrio);
-      const titulo = tituloDe(fila.tipo, barrio);
-      // The start of the id keeps the address unique and stable when two posts share a title.
-      const slug = `${aSlug(titulo)}-${fila.id.slice(0, 8)}`;
+      const localidad = localidadDe({ ...fila, barrio });
+      const titulo = tituloDe(fila.tipo, barrio, localidad);
+      // Built from the kind of job and the barrio only, so adding the localidad to the title
+      // never moves a post that was already shared. The start of the id keeps it unique.
+      const slug = `${aSlug(tituloDe(fila.tipo, barrio))}-${fila.id.slice(0, 8)}`;
       return {
         id: fila.id,
         slug,
         titulo,
         tipo: fila.tipo,
         barrio,
+        localidad,
         texto: fila.texto.trim(),
         fecha: fila.creado,
         fechaLarga: fechaLarga(fila.creado),

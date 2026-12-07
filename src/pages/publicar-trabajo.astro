@@ -68,20 +68,20 @@ const tipos = [
             {
               ZONAS.map((zona) => (
                 <label class="opcion">
-                  <input type="radio" name="barrio" value={zona} required />
+                  <input type="radio" name="localidad" value={zona} required />
                   <span>{zona}</span>
                 </label>
               ))
             }
             <label class="opcion">
-              <input type="radio" name="barrio" value="otro" required />
+              <input type="radio" name="localidad" value="otra" required />
               <span>Otro lugar</span>
             </label>
           </div>
-          <label class="campo" data-otro hidden>
-            <span class="campo__rotulo">Barrio o localidad</span>
-            <input type="text" name="otro-barrio" maxlength="40" autocomplete="off" />
-            <span class="campo__ayuda">Solo el nombre del lugar. Sin calle ni número.</span>
+          <label class="campo">
+            <span class="campo__rotulo">Barrio</span>
+            <input type="text" name="barrio" maxlength="40" autocomplete="off" />
+            <span class="campo__ayuda" data-ayuda-barrio>Si querés, el barrio. Por ejemplo: El Zorzal. Solo el nombre del lugar, sin calle ni número.</span>
           </label>
         </fieldset>
 

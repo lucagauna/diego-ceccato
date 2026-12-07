@@ -10,15 +10,17 @@ test("the upload page asks for an email and a password the browser can remember"
   assert.match(html, /<input[^>]*type="password"[^>]*autocomplete="current-password"/);
 });
 
-test("the upload page takes several photos, the five kinds of job and the neighbourhood", async () => {
+test("the upload page takes several photos, the five kinds of job, the localidad and the barrio", async () => {
   const html = await leer("publicar-trabajo/");
   assert.match(html, /<input[^>]*type="file"[^>]*accept="image\/\*"[^>]*multiple/);
   for (const tipo of ["interiores", "exteriores", "hierro-madera", "grietas-humedad", "arreglos"]) {
     assert.match(html, new RegExp(`<input[^>]*name="tipo"[^>]*value="${tipo}"`), `no choice for ${tipo}`);
   }
   for (const zona of ["Vicente López", "San Isidro", "San Fernando", "Tigre", "Nordelta", "Benavídez", "Malvinas Argentinas"]) {
-    assert.match(html, new RegExp(`<input[^>]*name="barrio"[^>]*value="${zona}"`), `no choice for ${zona}`);
+    assert.match(html, new RegExp(`<input[^>]*name="localidad"[^>]*value="${zona}"`), `no choice for ${zona}`);
   }
+  assert.match(html, /<input[^>]*name="localidad"[^>]*value="otra"/, "no choice for a place outside the list");
+  assert.match(html, /<input[^>]*type="text"[^>]*name="barrio"[^>]*maxlength="40"/, "no field for the barrio");
 });
 
 test("nothing is published without ticking the privacy reminder", async () => {

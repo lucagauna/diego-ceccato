@@ -4,7 +4,7 @@
  * who may write. What is published here goes live on the next build of the site.
  */
 import { createClient } from "@supabase/supabase-js";
-import { BALDE, MAX_FOTOS, SUPABASE_CLAVE, SUPABASE_URL, barrioValido, direccionFoto, fechaLarga, limpiarBarrio, tamanoReducido, tituloDe, type Fila } from "../data/trabajos";
+import { BALDE, MAX_FOTOS, SUPABASE_CLAVE, SUPABASE_URL, barrioValido, direccionFoto, esLocalidad, fechaLarga, limpiarBarrio, tamanoReducido, tituloDe, type Fila } from "../data/trabajos";
 
 /** JPEG quality of the uploaded photos: sharp on a phone, a few hundred kilobytes each. */
 const CALIDAD = 0.85;
@@ -61,7 +61,8 @@ export function iniciar(raiz: HTMLElement) {
   const nuevo = $<HTMLFormElement>("[data-nuevo]");
   const campoFotos = $<HTMLInputElement>("[data-fotos]");
   const miniaturas = $<HTMLUListElement>("[data-miniaturas]");
-  const otroBarrio = $("[data-otro]");
+  const campoBarrio = $<HTMLInputElement>('input[name="barrio"]');
+  const ayudaBarrio = $("[data-ayuda-barrio]");
   const publicar = $<HTMLButtonElement>("[data-publicar]");
   const estado = $("[data-estado]");
   const lista = $<HTMLUListElement>("[data-lista]");
@@ -152,8 +153,12 @@ export function iniciar(raiz: HTMLElement) {
 
   /* ---------- where ---------- */
 
+  // The barrio is optional inside the list (it defaults to the localidad) and the only place name outside it.
+  const AYUDA_BARRIO = ayudaBarrio.textContent ?? "";
   nuevo.addEventListener("change", () => {
-    otroBarrio.hidden = new FormData(nuevo).get("barrio") !== "otro";
+    const fuera = new FormData(nuevo).get("localidad") === "otra";
+    campoBarrio.required = fuera;
+    ayudaBarrio.textContent = fuera ? "Escribí el barrio o la localidad. Solo el nombre del lugar, sin calle ni número." : AYUDA_BARRIO;
   });
 
   /* ---------- publishing ---------- */
@@ -162,8 +167,9 @@ export function iniciar(raiz: HTMLElement) {
     evento.preventDefault();
     if (!usuario) return;
     const datos = new FormData(nuevo);
-    const elegido = String(datos.get("barrio") ?? "");
-    const barrio = limpiarBarrio(elegido === "otro" ? String(datos.get("otro-barrio") ?? "") : elegido);
+    const elegida = datos.get("localidad");
+    const localidad = esLocalidad(elegida) ? elegida : null;
+    const barrio = limpiarBarrio(String(datos.get("barrio") ?? "")) || (localidad ?? "");
 
     if (elegidas.length === 0) return decir(estado, "Elegí al menos una foto.", "mal");
     if (!barrioValido(barrio)) return decir(estado, "Escribí solo el nombre del barrio o la localidad, sin calle ni número.", "mal");
@@ -181,7 +187,7 @@ export function iniciar(raiz: HTMLElement) {
         subidas.push(ruta);
       }
       decir(estado, "Publicando…");
-      const { error } = await base.from("trabajos").insert({ tipo: datos.get("tipo"), barrio, texto: String(datos.get("texto") ?? "").trim(), fotos: subidas });
+      const { error } = await base.from("trabajos").insert({ tipo: datos.get("tipo"), localidad, barrio, texto: String(datos.get("texto") ?? "").trim(), fotos: subidas });
       if (error) {
         // A lost answer is not a failed save: on a weak signal the post can be in the database
         // although the request reports an error. Ask before deciding what happened.
@@ -196,7 +202,8 @@ export function iniciar(raiz: HTMLElement) {
       elegidas.length = 0;
       pintarMiniaturas();
       nuevo.reset();
-      otroBarrio.hidden = true;
+      campoBarrio.required = false;
+      ayudaBarrio.textContent = AYUDA_BARRIO;
       decir(estado, "Publicado. Aparece en la web en unos minutos.", "bien");
       cargarLista();
     } catch (error) {
@@ -225,13 +232,13 @@ export function iniciar(raiz: HTMLElement) {
   /* ---------- what is already published ---------- */
 
   async function cargarLista() {
-    const { data, error } = await base.from("trabajos").select("id,creado,tipo,barrio,texto,fotos").order("creado", { ascending: false });
+    const { data, error } = await base.from("trabajos").select("*").order("creado", { ascending: false });
     if (error) return decir(avisoLista, "No se pudo cargar la lista. Revisá la conexión.", "mal");
     const filas = data as Fila[];
     listaVacia.hidden = filas.length > 0;
     lista.replaceChildren(
       ...filas.map((fila) => {
-        const titulo = tituloDe(fila.tipo, fila.barrio);
+        const titulo = tituloDe(fila.tipo, fila.barrio, fila.localidad ?? null);
         const borrar = h("button", { type: "button", className: "boton boton--chico" }, "Borrar");
         borrar.addEventListener("click", () => borrarTrabajo(fila, titulo, borrar));
         return h(
