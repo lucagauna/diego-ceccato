@@ -1,6 +1,6 @@
 ---
 /**
- * One page per place with jobs: a partido (every job in it) or a localidad (its own jobs).
+ * One page per place with jobs: a zona or a partido (every job in it) or a localidad (its own jobs).
  * A place without jobs gets no page: a page with nothing of its own would be made only for
  * search engines, and they treat those as spam.
  */
@@ -23,26 +23,33 @@ interface Props {
 }
 
 const { pagina } = Astro.props;
-const { nombre, partido, esPartido, trabajos } = pagina;
+const { nombre, nivel, zona, partido, trabajos } = pagina;
 const cuantos = trabajos.length === 1 ? "Un trabajo terminado" : `${trabajos.length} trabajos terminados`;
-const localidades = paginasLugar.filter((otra) => !otra.esPartido && otra.partido === partido);
-const delPartido = paginasLugar.find((otra) => otra.esPartido && otra.nombre === partido);
-const otrosPartidos = paginasLugar.filter((otra) => otra.esPartido && otra.nombre !== partido);
+const de = (n: PaginaLugar["nivel"]) => paginasLugar.filter((otra) => otra.nivel === n && otra !== pagina);
+const ceja = { zona: "Gran Buenos Aires", partido: `Partido de ${nombre} · ${zona}`, localidad: `${nombre} · ${partido} · ${zona}` }[nivel];
+// Down: the places inside this one. Across: the place that holds it, then its siblings.
+const adentro = { zona: de("partido").filter((otra) => otra.zona === nombre), partido: de("localidad").filter((otra) => otra.partido === nombre), localidad: [] }[nivel];
+const alrededor = {
+  zona: de("zona"),
+  partido: [...de("zona").filter((otra) => otra.nombre === zona), ...de("partido").filter((otra) => otra.zona === zona)],
+  localidad: [...de("partido").filter((otra) => otra.nombre === partido), ...de("localidad").filter((otra) => otra.partido === partido)],
+}[nivel];
+const resto = nivel === "zona" ? nombre : `${nombre} y el resto de ${zona}`;
 ---
 
 <Base
   titulo={`Pintor en ${nombre} · Diego Ceccato`}
-  descripcion={`Pintor en ${nombre}: fotos de trabajos de pintura y arreglos terminados en ${nombre}. 30 años de oficio en Zona Norte. Presupuesto por WhatsApp.`}
+  descripcion={`Pintor en ${nombre}: fotos de trabajos de pintura y arreglos terminados en ${nombre}. 30 años de oficio en ${zona}. Presupuesto por WhatsApp.`}
   seccion="pintura"
   datos={negocioHogar()}
   contacto="pintura"
 >
   <section class="seccion">
     <div class="contenedor">
-      <p class="ceja">{esPartido ? `Partido de ${nombre}` : `${nombre} · ${partido}`} · Zona Norte</p>
+      <p class="ceja">{ceja}</p>
       <h1>Pintor en {nombre}</h1>
       <p class="lugar__lead">
-        Pinto casas, departamentos y locales en {nombre} y el resto de Zona Norte hace 30 años. Trabajo solo: el que presupuesta hace el trabajo.
+        Pinto casas, departamentos y locales en {resto} hace 30 años. Trabajo solo: el que presupuesta hace el trabajo.
       </p>
       <BotonWhatsApp origen="pintura">Pedir presupuesto</BotonWhatsApp>
       <p class="lugar__horario">{HORARIO}. Mandá una foto y te paso presupuesto.</p>
@@ -52,18 +59,12 @@ const otrosPartidos = paginasLugar.filter((otra) => otra.esPartido && otra.nombr
   <section class="seccion">
     <div class="contenedor">
       <h2>{cuantos} en {nombre}</h2>
-      {esPartido && <PorLugar rotulo="Por localidad:" paginas={localidades} />}
+      <PorLugar rotulo={nivel === "zona" ? "Por partido:" : "Por localidad:"} paginas={adentro} />
       <ListaTrabajos trabajos={trabajos} nivel="h3" />
       <p class="lugar__mas">
         <a href={ruta("/pintura/")}>Todo lo que pinto</a> · <a href={ruta("/trabajos/")}>Todos los trabajos</a>
       </p>
-      {
-        esPartido ? (
-          <PorLugar rotulo="También en:" paginas={otrosPartidos} />
-        ) : (
-          <PorLugar rotulo="También en:" paginas={[...(delPartido ? [delPartido] : []), ...localidades.filter((otra) => otra.nombre !== nombre)]} />
-        )
-      }
+      <PorLugar rotulo="También en:" paginas={alrededor} />
     </div>
   </section>
 </Base>

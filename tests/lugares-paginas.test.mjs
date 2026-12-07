@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { BASE, RAIZ, leer, existe, comoHtml } from "./entorno.mjs";
-import { PARTIDOS } from "../src/data/lugares.ts";
+import { PARTIDOS, PARTIDOS_POR_ZONA } from "../src/data/lugares.ts";
 
-/** A page per partido and per localidad, built only while it has a job: what the build brought decides which. */
+/** A page per zona, per partido and per localidad, built only while it has a job: what the build brought decides which. */
 const { trabajos } = JSON.parse(await readFile(new URL("../src/data/trabajos.generado.json", import.meta.url), "utf8"));
 
 const slug = (texto) =>
@@ -21,6 +21,7 @@ const localidades = [...new Set(Object.values(PARTIDOS).flat())].filter((nombre)
 
 /** Every place that should have a page, with the jobs it must show. */
 const esperadas = [
+  ...Object.entries(PARTIDOS_POR_ZONA).map(([nombre, suyos]) => ({ nombre, propios: trabajos.filter((t) => suyos.includes(t.partido)) })),
   ...partidos.map((nombre) => ({ nombre, propios: trabajos.filter((t) => t.partido === nombre) })),
   ...localidades.map((nombre) => ({ nombre, propios: trabajos.filter((t) => t.localidad === nombre) })),
 ];
@@ -58,6 +59,15 @@ test("a localidad page links to its partido's page, and a partido page to its lo
     assert.ok(html.includes(`href="${BASE}${rutaDe(propios[0].partido)}"`), `${rutaDe(nombre)} does not link to its partido`);
     const partido = await leer(rutaDe(propios[0].partido));
     assert.ok(partido.includes(`href="${BASE}${rutaDe(nombre)}"`), `${rutaDe(propios[0].partido)} does not link to ${nombre}`);
+  }
+});
+
+test("a zona page links to its partidos' pages, and a partido page to its zona", async () => {
+  for (const [zona, suyos] of Object.entries(PARTIDOS_POR_ZONA)) {
+    for (const partido of suyos.filter((p) => trabajos.some((t) => t.partido === p))) {
+      assert.ok((await leer(rutaDe(zona))).includes(`href="${BASE}${rutaDe(partido)}"`), `${rutaDe(zona)} does not link to ${partido}`);
+      assert.ok((await leer(rutaDe(partido))).includes(`href="${BASE}${rutaDe(zona)}"`), `${rutaDe(partido)} does not link to ${zona}`);
+    }
   }
 });
 

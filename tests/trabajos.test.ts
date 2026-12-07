@@ -105,7 +105,7 @@ test("a post knows its partido and localidad: the ones Diego picked, or an old p
   assert.deepEqual([viejaPartido.partido, viejaPartido.localidad], ["San Isidro", "San Isidro"]);
   const [sinTildes] = prepararTrabajos([fila({ barrio: "general pacheco" })]);
   assert.deepEqual([sinTildes.partido, sinTildes.localidad], ["Tigre", "General Pacheco"]);
-  const [otra] = prepararTrabajos([fila({ barrio: "Pilar", partido: null, localidad: null })]);
+  const [otra] = prepararTrabajos([fila({ barrio: "Luján", partido: null, localidad: null })]);
   assert.deepEqual([otra.partido, otra.localidad], [null, null]);
 });
 

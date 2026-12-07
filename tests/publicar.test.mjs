@@ -16,8 +16,14 @@ test("the upload page takes several photos, the five kinds of job, the localidad
   for (const tipo of ["interiores", "exteriores", "hierro-madera", "grietas-humedad", "arreglos"]) {
     assert.match(html, new RegExp(`<input[^>]*name="tipo"[^>]*value="${tipo}"`), `no choice for ${tipo}`);
   }
-  for (const partido of ["Vicente López", "San Isidro", "San Fernando", "Tigre", "Malvinas Argentinas"]) {
-    assert.match(html, new RegExp(`<input[^>]*name="partido"[^>]*value="${partido}"`), `no choice for ${partido}`);
+  // The partidos come grouped by zona.
+  const zonas = { "Zona Norte": ["Vicente López", "San Isidro", "San Fernando", "Tigre", "Malvinas Argentinas", "Pilar"], "Zona Sur": ["Quilmes", "Lomas de Zamora"] };
+  for (const [zona, partidos] of Object.entries(zonas)) {
+    const grupo = html.match(new RegExp(`<div[^>]*data-zona="${zona}"[\\s\\S]*?</div>\\s*</div>`))?.[0] ?? "";
+    assert.match(grupo, new RegExp(zona), `no group for ${zona}`);
+    for (const partido of partidos) {
+      assert.match(grupo, new RegExp(`<input[^>]*name="partido"[^>]*value="${partido}"`), `${zona} has no choice for ${partido}`);
+    }
   }
   assert.match(html, /<input[^>]*name="partido"[^>]*value="otro"/, "no choice for a place outside the list");
   // Each partido shows its own localidades.

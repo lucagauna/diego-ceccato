@@ -5,7 +5,7 @@
  * filter: it carries the privacy reminder and refuses an address as a neighbourhood.
  */
 import Herramienta from "../layouts/Herramienta.astro";
-import { NOMBRES_PARTIDOS, PARTIDOS } from "../data/lugares";
+import { NOMBRES_PARTIDOS, NOMBRES_ZONAS, PARTIDOS, PARTIDOS_POR_ZONA } from "../data/lugares";
 import { MAX_FOTOS, MAX_TEXTO } from "../data/trabajos";
 
 /** The kinds of job in Diego's words; the values are the ones the database accepts. */
@@ -64,15 +64,22 @@ const tipos = [
 
         <fieldset class="paso">
           <legend><span class="paso__num">3</span> Dónde</legend>
-          <div class="opciones">
-            {
-              NOMBRES_PARTIDOS.map((partido) => (
-                <label class="opcion">
-                  <input type="radio" name="partido" value={partido} required />
-                  <span>{partido}</span>
-                </label>
-              ))
-            }
+          {
+            NOMBRES_ZONAS.map((zona) => (
+              <div class="zona" data-zona={zona}>
+                <p class="campo__rotulo">{zona}</p>
+                <div class="opciones">
+                  {PARTIDOS_POR_ZONA[zona].map((partido) => (
+                    <label class="opcion">
+                      <input type="radio" name="partido" value={partido} required />
+                      <span>{partido}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+          <div class="opciones zona">
             <label class="opcion">
               <input type="radio" name="partido" value="otro" required />
               <span>Otro lugar</span>
@@ -328,10 +335,12 @@ const tipos = [
   }
 
   /* ----- choices ----- */
-  .localidades {
+  .localidades,
+  .zona + .zona {
     margin: 16px 0 0;
   }
 
+  .zona .campo__rotulo,
   .localidades .campo__rotulo {
     display: block;
     margin: 0 0 8px;
