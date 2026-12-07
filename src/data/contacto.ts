@@ -21,6 +21,12 @@ export const INSTAGRAM = "https://www.instagram.com/diegoceccato.pintura/";
 // The share link (share.google/Kv63L5tbgQvT7dkd7) resolves to this Knowledge Graph id, which does not change.
 export const PERFIL_GOOGLE: string | null = "https://www.google.com/search?kgmid=/g/11p2k73zg0";
 
+/**
+ * Where a client leaves a Google review: the link of "Pedir reseñas" on the profile, once known.
+ * Until then, the profile itself, which has the review button.
+ */
+export const RESENA_GOOGLE: string = PERFIL_GOOGLE ?? "https://www.google.com/search?kgmid=/g/11p2k73zg0";
+
 /** Diego's public profiles, for the structured data's sameAs. */
 export const PERFILES = [INSTAGRAM, ...(PERFIL_GOOGLE ? [PERFIL_GOOGLE] : [])];
 

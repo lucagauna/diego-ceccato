@@ -17,7 +17,7 @@ function trabajosPublicados() {
 }
 
 // Diego's own tools are not public pages, and neither is the jobs section while it is empty.
-const ocultas = ["/armar-", "/publicar-trabajo/", ...(trabajosPublicados() === 0 ? ["/trabajos/"] : [])];
+const ocultas = ["/armar-", "/publicar-trabajo/", "/resena/", ...(trabajosPublicados() === 0 ? ["/trabajos/"] : [])];
 
 export default defineConfig({
   site,

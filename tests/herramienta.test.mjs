@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BASE, leer, existe } from "./entorno.mjs";
 
-/** Diego's own tools: the Instagram image builders and the page where he publishes his jobs. Not part of the public site. */
-const herramientas = ["armar-antes-despues/", "armar-publicacion/", "publicar-trabajo/"];
+/** Diego's own tools: the Instagram image builders, the page where he publishes his jobs and the review link he sends. Not part of the public site. */
+const herramientas = ["armar-antes-despues/", "armar-publicacion/", "publicar-trabajo/", "resena/"];
 
 for (const ruta of herramientas) {
   test(`${ruta} is built`, async () => {
@@ -53,4 +53,13 @@ test("the post builder takes the contact data from the single source, never type
   assert.match(html, /data-telefono="11 3488 3317"/);
   assert.match(html, /data-horario="Lunes a viernes de 8 a 17"/);
   assert.match(html, /data-usuario="@diegoceccato\.pintura"/);
+});
+
+test("resena/ takes the client straight to leave a Google review, with a button if the jump does not happen", async () => {
+  const html = await leer("resena/");
+  const destino = html.match(/<meta http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
+  assert.ok(destino?.startsWith("https://"), "no redirect to the review");
+  assert.match(destino, /google\.com|g\.page/);
+  assert.ok(html.includes(`href="${destino}"`), "no button to the review");
+  assert.match(html, /reseña/i);
 });

@@ -1,0 +1,41 @@
+---
+/**
+ * The address Diego sends a client after a job (diegoceccato.com.ar/resena/), or prints as a QR:
+ * it jumps straight to leaving a Google review. Reviews weigh the most in the Google map results.
+ * A tool, not a public page: never indexed, out of the sitemap, linked from nowhere.
+ */
+import Herramienta from "../layouts/Herramienta.astro";
+import { RESENA_GOOGLE } from "../data/contacto";
+---
+
+<Herramienta titulo="Dejar una reseña">
+  <meta slot="head" http-equiv="refresh" content={`0; url=${RESENA_GOOGLE}`} />
+  <main class="resena">
+    <h1>Gracias por confiar en mi trabajo</h1>
+    <p>Si te gustó cómo quedó, contalo en Google: a otros vecinos les sirve para elegir.</p>
+    <a class="resena__boton" href={RESENA_GOOGLE}>Dejar mi reseña en Google</a>
+  </main>
+</Herramienta>
+
+<style>
+  .resena {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding: 64px 16px;
+    text-align: center;
+  }
+
+  .resena p {
+    margin: 12px 0 32px;
+  }
+
+  .resena__boton {
+    display: inline-block;
+    padding: 14px 24px;
+    border-radius: var(--radio);
+    background: var(--azul);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+</style>

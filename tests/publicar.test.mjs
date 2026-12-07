@@ -35,6 +35,14 @@ test("the upload page takes several photos, the five kinds of job, the localidad
   assert.match(html, /<input[^>]*type="text"[^>]*name="barrio"[^>]*maxlength="40"/, "no field for the barrio");
 });
 
+test("the text of a job asks for the problem, what was done and the materials", async () => {
+  const html = await leer("publicar-trabajo/");
+  const campo = html.match(/<label class="campo"[^>]*>\s*<span class="campo__rotulo"[^>]*>[^<]*<\/span>\s*<textarea name="texto"[\s\S]*?<\/label>/)?.[0] ?? "";
+  assert.match(campo, /problema/);
+  assert.match(campo, /qué hiciste/i);
+  assert.match(campo, /materiales|con qué/);
+});
+
 test("nothing is published without ticking the privacy reminder", async () => {
   const html = await leer("publicar-trabajo/");
   const casilla = html.match(/<input[^>]*name="privacidad"[^>]*>/)?.[0] ?? "";

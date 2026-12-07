@@ -1,6 +1,6 @@
 ---
 /**
- * Shell for Diego's own tools (the Instagram image builders). Not the public site:
+ * Shell for Diego's own tools (the Instagram image builders, the review link). Not the public site:
  * no shared chrome, never indexed, out of the sitemap, linked from nowhere.
  *
  * It carries its own few styles instead of importing global.css: sharing a stylesheet with the
@@ -63,6 +63,7 @@ const base = [
     <link rel="apple-touch-icon" href={ruta("/apple-touch-icon.png")} />
     <meta name="theme-color" content="#101010" />
     <style is:inline set:html={base}></style>
+    <slot name="head" />
   </head>
   <body>
     <slot />
