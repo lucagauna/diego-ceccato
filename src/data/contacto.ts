@@ -18,7 +18,8 @@ export const INSTAGRAM = "https://www.instagram.com/diegoceccato.pintura/";
  * Diego's Google Business Profile ("Compartir" on the profile gives the link). Listed in the
  * structured data so search engines tie the site to the profile; left out while unknown.
  */
-export const PERFIL_GOOGLE: string | null = null;
+// The share link (share.google/Kv63L5tbgQvT7dkd7) resolves to this Knowledge Graph id, which does not change.
+export const PERFIL_GOOGLE: string | null = "https://www.google.com/search?kgmid=/g/11p2k73zg0";
 
 /** Diego's public profiles, for the structured data's sameAs. */
 export const PERFILES = [INSTAGRAM, ...(PERFIL_GOOGLE ? [PERFIL_GOOGLE] : [])];

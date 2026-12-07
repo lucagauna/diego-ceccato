@@ -75,9 +75,9 @@ test("home: the h1 names Diego, the trade and the zone, and the page has text of
 });
 
 for (const ruta of paginas) {
-  test(`${ruta || "home"}: JSON-LD names the Instagram profile as the same entity`, async () => {
+  test(`${ruta || "home"}: JSON-LD names the Instagram and Google Business profiles as the same entity`, async () => {
     const [datos] = jsonLd(await leer(`${ruta}index.html`));
-    assert.deepEqual(datos.sameAs, ["https://www.instagram.com/diegoceccato.pintura/"]);
+    assert.deepEqual(datos.sameAs, ["https://www.instagram.com/diegoceccato.pintura/", "https://www.google.com/search?kgmid=/g/11p2k73zg0"]);
   });
 }
 
