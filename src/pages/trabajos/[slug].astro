@@ -9,7 +9,7 @@ import BotonWhatsApp from "../../components/BotonWhatsApp.astro";
 import VisorFotos from "../../components/VisorFotos.astro";
 import { paginasDe, trabajos } from "../../data/publicados";
 import { ruta } from "../../data/sitio";
-import { COMPARTIR, archivoCompartir, type Foto, type Trabajo } from "../../data/trabajos";
+import { COMPARTIR, archivoCompartir, descripcionDe, type Foto, type Trabajo } from "../../data/trabajos";
 
 export function getStaticPaths() {
   return trabajos.map((trabajo) => ({ params: { slug: trabajo.slug }, props: { trabajo } }));
@@ -21,7 +21,7 @@ interface Props {
 
 const { trabajo } = Astro.props;
 const parrafos = trabajo.texto.split(/\n+/).filter((parrafo) => parrafo.trim());
-const descripcion = trabajo.texto ? trabajo.texto.replace(/\s+/g, " ").slice(0, 155) : `${trabajo.titulo}. Fotos del trabajo terminado, ${trabajo.fechaLarga}.`;
+const descripcion = descripcionDe(trabajo.titulo, trabajo.texto, trabajo.fechaLarga);
 const imagen = { ruta: `/img/publicados/${archivoCompartir(trabajo.slug)}` as const, ...COMPARTIR, alt: trabajo.titulo };
 ---
 

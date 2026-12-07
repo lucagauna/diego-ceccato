@@ -9,7 +9,7 @@ import BotonWhatsApp from "../components/BotonWhatsApp.astro";
 import ListaTrabajos from "../components/ListaTrabajos.astro";
 import PorLugar from "../components/PorLugar.astro";
 import { HORARIO } from "../data/contacto";
-import { slugLugar } from "../data/lugares";
+import { PARTIDOS, PARTIDOS_POR_ZONA, slugLugar, type Partido, type Zona } from "../data/lugares";
 import { paginasLugar, type PaginaLugar } from "../data/publicados";
 import { negocioHogar } from "../data/schema";
 import { ruta } from "../data/sitio";
@@ -35,11 +35,24 @@ const alrededor = {
   localidad: [...de("partido").filter((otra) => otra.nombre === partido), ...de("localidad").filter((otra) => otra.partido === partido)],
 }[nivel];
 const resto = nivel === "zona" ? nombre : `${nombre} y el resto de ${zona}`;
+// The places this one holds, linked when they have a page: what makes each page its own.
+const lugares: string[] =
+  nivel === "zona" ? [...PARTIDOS_POR_ZONA[nombre as Zona]] : nivel === "partido" ? PARTIDOS[nombre as Partido].filter((lugar) => lugar !== nombre) : [];
+const paginaDe = (lugar: string) => paginasLugar.find((otra) => otra.nombre === lugar);
+const separador = (i: number) => (i === 0 ? "" : i === lugares.length - 1 ? " y " : ", ");
+const primeros = lugares.length > 4 ? `${lugares.slice(0, 4).join(", ")} y más` : lugares.join(", ");
+const descripcion = {
+  zona: `Pintor en ${nombre}: ${primeros}. Fotos de trabajos de pintura y arreglos terminados. 30 años de oficio. Presupuesto por WhatsApp.`,
+  partido: lugares.length
+    ? `Pintor en ${nombre} (${zona}): ${primeros}. Fotos de trabajos de pintura y arreglos terminados. 30 años de oficio. Presupuesto por WhatsApp.`
+    : `Pintor en ${nombre}, ${zona}: fotos de trabajos de pintura y arreglos terminados. 30 años de oficio. Presupuesto por WhatsApp.`,
+  localidad: `Pintor en ${nombre}, ${partido}: fotos de trabajos de pintura y arreglos terminados en ${nombre}. 30 años de oficio. Presupuesto por WhatsApp.`,
+}[nivel];
 ---
 
 <Base
   titulo={`Pintor en ${nombre} · Diego Ceccato`}
-  descripcion={`Pintor en ${nombre}: fotos de trabajos de pintura y arreglos terminados en ${nombre}. 30 años de oficio en ${zona}. Presupuesto por WhatsApp.`}
+  descripcion={descripcion}
   seccion="pintura"
   datos={negocioHogar()}
   contacto="pintura"
@@ -61,6 +74,34 @@ const resto = nivel === "zona" ? nombre : `${nombre} y el resto de ${zona}`;
       <h2>{cuantos} en {nombre}</h2>
       <PorLugar rotulo={nivel === "zona" ? "Por partido:" : "Por localidad:"} paginas={adentro} />
       <ListaTrabajos trabajos={trabajos} nivel="h3" />
+      <h2 class="lugar__titulo">Dónde y qué hago en {nombre}</h2>
+      <p class="lugar__texto">
+        {nivel === "zona" && "Trabajo en los partidos de "}
+        {nivel === "zona" && nombre + ": "}
+        {nivel === "partido" && lugares.length > 0 && `En el partido de ${nombre} trabajo en `}
+        {
+          lugares.map((lugar, i) => {
+            const suya = paginaDe(lugar);
+            return (
+              <>
+                {separador(i)}
+                {suya ? <a href={ruta(suya.ruta)}>{lugar}</a> : lugar}
+              </>
+            );
+          })
+        }
+        {lugares.length > 0 && "."}
+        {nivel === "partido" && lugares.length === 0 && `Trabajo en todo el partido de ${nombre}, en ${zona}.`}
+        {nivel === "localidad" && `${nombre} queda en el partido de ${partido}, en ${zona}.`}
+      </p>
+      <p class="lugar__texto">
+        Hago <a href={ruta("/pintura/")}>pintura</a> de interiores, exteriores y frentes, rejas, portones y aberturas de hierro y madera, y
+        antes de pintar reparo las grietas y la humedad. También hago <a href={ruta("/arreglos-del-hogar/")}>arreglos del hogar</a>:
+        plomería, carpintería, herrería, puertas y cerraduras, colocaciones, quinchos y parrillas.
+      </p>
+      <p class="lugar__texto">
+        Para el presupuesto, mandame por WhatsApp una foto de lo que hay que pintar o arreglar en {nombre} y te digo cuánto sale.
+      </p>
       <p class="lugar__mas">
         <a href={ruta("/pintura/")}>Todo lo que pinto</a> · <a href={ruta("/trabajos/")}>Todos los trabajos</a>
       </p>
@@ -80,6 +121,15 @@ const resto = nivel === "zona" ? nombre : `${nombre} y el resto de ${zona}`;
   .lugar__horario {
     margin: 12px 0 0;
     color: var(--tinta-suave);
+  }
+
+  .lugar__titulo {
+    margin: 48px 0 12px;
+  }
+
+  .lugar__texto {
+    max-width: var(--medida);
+    margin: 0 0 16px;
   }
 
   .lugar__mas {

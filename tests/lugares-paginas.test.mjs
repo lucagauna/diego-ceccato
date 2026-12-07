@@ -62,6 +62,19 @@ test("a localidad page links to its partido's page, and a partido page to its lo
   }
 });
 
+test("a zona page names all its partidos, a partido page all its localidades, and the description names them too", async () => {
+  for (const { nombre } of conTrabajos) {
+    const adentro = PARTIDOS_POR_ZONA[nombre] ?? PARTIDOS[nombre]?.filter((l) => l !== nombre);
+    if (!adentro?.length) continue;
+    const html = await leer(rutaDe(nombre));
+    const texto = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? html;
+    for (const lugar of adentro) assert.ok(texto.includes(comoHtml(lugar)), `${rutaDe(nombre)} does not name ${lugar}`);
+    const descripcion = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+    assert.ok(descripcion.includes(comoHtml(adentro[0])), `${rutaDe(nombre)} description does not name ${adentro[0]}`);
+    assert.ok(descripcion.split(nombre).length - 1 <= 2, `${rutaDe(nombre)} description repeats ${nombre}`);
+  }
+});
+
 test("a zona page links to its partidos' pages, and a partido page to its zona", async () => {
   for (const [zona, suyos] of Object.entries(PARTIDOS_POR_ZONA)) {
     for (const partido of suyos.filter((p) => trabajos.some((t) => t.partido === p))) {

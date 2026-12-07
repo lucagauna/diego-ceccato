@@ -42,6 +42,10 @@ for (const ruta of ["pintura/", "arreglos-del-hogar/"]) {
     assert.equal(negocio.telephone, "+5491134883317");
     assert.equal(negocio.url, `${SITIO}/pintura/`);
     assert.ok(Array.isArray(negocio.areaServed) && negocio.areaServed.length >= 7);
+    // The partidos of Zona Norte, from the same list the place pages use.
+    const servidos = negocio.areaServed.map((lugar) => lugar.name);
+    for (const partido of ["Escobar", "Pilar", "San Isidro", "Tigre", "Vicente López"]) assert.ok(servidos.includes(partido), `areaServed lacks ${partido}`);
+    assert.ok(!servidos.includes("Quilmes"), "areaServed claims Zona Sur");
     const horario = negocio.openingHoursSpecification;
     assert.deepEqual(horario.dayOfWeek, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
     assert.equal(horario.opens, "08:00");
@@ -57,6 +61,17 @@ test("home: Person JSON-LD for Diego", async () => {
   assert.equal(datos.length, 1);
   assert.equal(datos[0]["@type"], "Person");
   assert.equal(datos[0].name, "Diego Ceccato");
+});
+
+test("home: the h1 names Diego, the trade and the zone, and the page has text of its own", async () => {
+  const html = await leer("index.html");
+  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+  assert.match(h1, /Diego Ceccato/);
+  assert.match(h1, /Pintor/);
+  assert.match(h1, /Zona Norte/);
+  const palabras = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean);
+  // It had 145 words with only the name as h1; the text added uses only facts already on the site.
+  assert.ok(palabras.length >= 200, `the home has ${palabras.length} words`);
 });
 
 for (const ruta of paginas) {

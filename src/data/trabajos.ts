@@ -92,6 +92,23 @@ export function tituloDe(tipo: Tipo, barrio: string, partido: string | null = nu
   return `${TIPOS[tipo]} en ${siguiente ? `${barrio}, ${siguiente}` : barrio}`;
 }
 
+/** Longest description search engines show whole. */
+const LARGO_DESCRIPCION = 160;
+
+/**
+ * A job's description for search engines: its title (with the place), Diego's text or the date,
+ * and the quote when it fits. A long text is cut on a word, so the place is never the part lost.
+ */
+export function descripcionDe(titulo: string, texto: string, fecha: string): string {
+  const cuerpo = texto.replace(/\s+/g, " ").trim().replace(/[.\s]+$/, "") || `Fotos del trabajo terminado, ${fecha}`;
+  const completa = `${titulo}. ${cuerpo}.`;
+  const conPresupuesto = `${completa} Presupuesto por WhatsApp.`;
+  if (conPresupuesto.length <= LARGO_DESCRIPCION) return conPresupuesto;
+  if (completa.length <= LARGO_DESCRIPCION) return completa;
+  const corte = completa.slice(0, LARGO_DESCRIPCION).replace(/[\s,.;:]+\S*$/, "");
+  return `${corte}…`;
+}
+
 /**
  * The partido and localidad of a row: the ones Diego picked or, on a row from before he could
  * pick them, the place its barrio names. A pair the site does not know throws.

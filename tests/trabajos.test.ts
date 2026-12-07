@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barrioValido, direccionFoto, fechaLarga, limpiarBarrio, medidasJpeg, prepararTrabajos, tamanoReducido, tituloDe, type Fila } from "../src/data/trabajos.ts";
+import { barrioValido, descripcionDe, direccionFoto, fechaLarga, limpiarBarrio, medidasJpeg, prepararTrabajos, tamanoReducido, tituloDe, type Fila } from "../src/data/trabajos.ts";
 import { slugLugar } from "../src/data/lugares.ts";
 
 const fila = (cambios: Partial<Fila> = {}): Fila => ({
@@ -130,4 +130,15 @@ test("each place has a clean address", () => {
   assert.equal(slugLugar("Vicente López"), "vicente-lopez");
   assert.equal(slugLugar("Benavídez"), "benavidez");
   assert.equal(slugLugar("Ingeniero Pablo Nogués"), "ingeniero-pablo-nogues");
+});
+
+test("a job's description for search engines starts with its title, place included, then Diego's text and the quote", () => {
+  const titulo = "Pintura de exteriores y frentes en El Zorzal, General Pacheco";
+  assert.equal(descripcionDe(titulo, "Limpieza, lijado y pintura de pileta", "6 de diciembre de 2026"), `${titulo}. Limpieza, lijado y pintura de pileta. Presupuesto por WhatsApp.`);
+  assert.equal(descripcionDe(titulo, "", "6 de diciembre de 2026"), `${titulo}. Fotos del trabajo terminado, 6 de diciembre de 2026. Presupuesto por WhatsApp.`);
+  // A long text is cut on a word and the description never passes 160 characters.
+  const larga = descripcionDe(titulo, "Rasqueteado de la pintura vieja,\n\nlijado fino, enduido en las grietas del frente y dos manos de látex exterior con rodillo y pincel", "6 de diciembre de 2026");
+  assert.ok(larga.length <= 160, `${larga.length} characters`);
+  assert.ok(larga.startsWith(`${titulo}. Rasqueteado de la pintura vieja, lijado`));
+  assert.match(larga, /[a-zá-ú]…$/);
 });

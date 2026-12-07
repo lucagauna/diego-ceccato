@@ -2,15 +2,17 @@
  * schema.org structured data. Only facts Diego confirmed go here.
  * The home address is never published: the business is service-area only.
  */
-import { INSTAGRAM, NOMBRE, TELEFONO, ZONAS } from "./contacto";
+import { NOMBRE, PERFILES, TELEFONO } from "./contacto";
+import { PARTIDOS_POR_ZONA } from "./lugares";
 import { urlAbsoluta } from "./sitio";
 
 const SITIO = urlAbsoluta("/").replace(/\/$/, "");
 
-const areaServed = ZONAS.map((nombre) => ({
-  "@type": "Place",
+// The partidos of Zona Norte, where Diego works: the same list the place pages use.
+const areaServed = PARTIDOS_POR_ZONA["Zona Norte"].map((nombre) => ({
+  "@type": "AdministrativeArea",
   name: nombre,
-  address: { "@type": "PostalAddress", addressRegion: "Buenos Aires", addressCountry: "AR" },
+  containedInPlace: { "@type": "AdministrativeArea", name: "Buenos Aires, Argentina" },
 }));
 
 /** The home-services business, used by /pintura/ and /arreglos-del-hogar/. */
@@ -22,7 +24,7 @@ export function negocioHogar() {
     name: NOMBRE,
     url: `${SITIO}/pintura/`,
     telephone: `+${TELEFONO.e164}`,
-    sameAs: [INSTAGRAM],
+    sameAs: PERFILES,
     description:
       "Pintura de interiores, exteriores y frentes, hierro y madera, y arreglos para la casa en Tigre y Zona Norte. 30 años de oficio.",
     address: {
@@ -51,7 +53,7 @@ export function personaDiego() {
     name: NOMBRE,
     url: `${SITIO}/`,
     telephone: `+${TELEFONO.e164}`,
-    sameAs: [INSTAGRAM],
+    sameAs: PERFILES,
     jobTitle: "Pintor",
     address: {
       "@type": "PostalAddress",

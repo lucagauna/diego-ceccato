@@ -7,8 +7,12 @@
  */
 import Base from "../layouts/Base.astro";
 import { muestras } from "../components/Muestras";
-import { HORARIO, TELEFONO, linkTelefono } from "../data/contacto";
+import BotonWhatsApp from "../components/BotonWhatsApp.astro";
+import PorLugar from "../components/PorLugar.astro";
+import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
+import { hayTrabajos } from "../data/publicados";
 import { personaDiego } from "../data/schema";
+import { ruta } from "../data/sitio";
 ---
 
 <Base
@@ -21,8 +25,8 @@ import { personaDiego } from "../data/schema";
     <div class="contenedor catalogo__grilla">
       <div class="catalogo__texto">
         <p class="catalogo__ceja">Carta de colores · Tigre y Zona Norte</p>
-        <h1>Diego Ceccato</h1>
-        <p class="catalogo__sub">Pintor en Tigre y Zona Norte. Pasá el mouse por un color para probarlo en la pared.</p>
+        <h1>Diego Ceccato <span class="catalogo__oficio">Pintor en Tigre y Zona Norte</span></h1>
+        <p class="catalogo__sub">Pasá el mouse por un color para probarlo en la pared.</p>
         <p class="catalogo__contacto"><a href={linkTelefono()}>{TELEFONO.visible}</a> · {HORARIO}</p>
       </div>
 
@@ -38,6 +42,35 @@ import { personaDiego } from "../data/schema";
           </a>
         ))}
       </nav>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor oficio">
+      <h2>Pintor con 30 años de oficio en Zona Norte</h2>
+      <p>
+        Pinto casas, departamentos y locales en {listarZonas()}. Trabajo solo: el que te pasa el presupuesto es el que hace el
+        trabajo.
+      </p>
+      <p>
+        <a href={ruta("/pintura/")}>Pintura</a>: interiores, exteriores y frentes, rejas, portones y aberturas de hierro y madera. Antes de
+        pintar reparo las grietas y la humedad.
+      </p>
+      <p>
+        <a href={ruta("/arreglos-del-hogar/")}>Arreglos del hogar</a>: plomería, carpintería, herrería, puertas y cerraduras,
+        colocaciones, quinchos y parrillas.
+      </p>
+      <p>
+        Para el presupuesto, mandame una foto por WhatsApp de lo que hay que pintar o arreglar y te digo cuánto sale. Atiendo
+        {" "}{HORARIO.toLowerCase()}.
+      </p>
+      <BotonWhatsApp origen="inicio">Pedir presupuesto</BotonWhatsApp>
+      {hayTrabajos && (
+        <p class="oficio__trabajos">
+          <a href={ruta("/trabajos/")}>Mirá los trabajos terminados</a>
+        </p>
+      )}
+      <PorLugar rotulo="Trabajos en:" />
     </div>
   </section>
 </Base>
@@ -85,6 +118,26 @@ import { personaDiego } from "../data/schema";
     line-height: 0.9;
     text-transform: uppercase;
     margin: 0 0 16px;
+  }
+
+  .catalogo__oficio {
+    display: block;
+    margin: 12px 0 0;
+    font-size: var(--t-1);
+    line-height: 1.3;
+    text-transform: none;
+  }
+
+  .oficio {
+    max-width: var(--medida);
+  }
+
+  .oficio p {
+    margin: 0 0 16px;
+  }
+
+  .oficio__trabajos {
+    margin: 20px 0 0;
   }
 
   .catalogo__sub { font-size: var(--t-1); max-width: 36ch; margin: 0 0 20px; color: var(--tinta-suave); transition: color 450ms ease; }
