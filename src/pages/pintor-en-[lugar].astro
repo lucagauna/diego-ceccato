@@ -11,7 +11,7 @@ import PorLugar from "../components/PorLugar.astro";
 import { HORARIO } from "../data/contacto";
 import { PARTIDOS, PARTIDOS_POR_ZONA, slugLugar, type Partido, type Zona } from "../data/lugares";
 import { paginasLugar, type PaginaLugar } from "../data/publicados";
-import { negocioHogar } from "../data/schema";
+import { migas, negocioHogar } from "../data/schema";
 import { ruta } from "../data/sitio";
 
 export function getStaticPaths() {
@@ -40,21 +40,28 @@ const lugares: string[] =
   nivel === "zona" ? [...PARTIDOS_POR_ZONA[nombre as Zona]] : nivel === "partido" ? PARTIDOS[nombre as Partido].filter((lugar) => lugar !== nombre) : [];
 const paginaDe = (lugar: string) => paginasLugar.find((otra) => otra.nombre === lugar);
 const separador = (i: number) => (i === 0 ? "" : i === lugares.length - 1 ? " y " : ", ");
-const primeros = lugares.length > 4 ? `${lugares.slice(0, 4).join(", ")} y más` : lugares.join(", ");
-const descripcion = {
-  zona: `Pintor en ${nombre}: ${primeros}. Fotos de trabajos de pintura y arreglos terminados. 30 años de oficio. Presupuesto por WhatsApp.`,
-  partido: lugares.length
-    ? `Pintor en ${nombre} (${zona}): ${primeros}. Fotos de trabajos de pintura y arreglos terminados. 30 años de oficio. Presupuesto por WhatsApp.`
-    : `Pintor en ${nombre}, ${zona}: fotos de trabajos de pintura y arreglos terminados. 30 años de oficio. Presupuesto por WhatsApp.`,
-  localidad: `Pintor en ${nombre}, ${partido}: fotos de trabajos de pintura y arreglos terminados en ${nombre}. 30 años de oficio. Presupuesto por WhatsApp.`,
-}[nivel];
+// The description names as many of the places inside as fit in the 160 characters search engines show.
+const LARGO_DESCRIPCION = 160;
+const cierre = "Trabajos terminados, 30 años de oficio. Presupuesto por WhatsApp.";
+const conLugares = (cuantos: number) =>
+  `Pintor en ${nombre}: ${lugares.slice(0, cuantos).join(", ")}${cuantos < lugares.length ? " y más" : ""}. ${cierre}`;
+const cuantosEntran = [...lugares.keys()].reverse().map((i) => i + 1).find((n) => conLugares(n).length <= LARGO_DESCRIPCION) ?? 0;
+const descripcion =
+  cuantosEntran > 0
+    ? conLugares(cuantosEntran)
+    : { zona: `Pintor en ${nombre}. ${cierre}`, partido: `Pintor en ${nombre}, ${zona}. ${cierre}`, localidad: `Pintor en ${nombre}, ${partido}. ${cierre}` }[nivel];
+// Inicio › zona › partido › localidad, each step that has a page.
+const pasos = [paginasLugar.find((otra) => otra.nombre === zona), nivel === "localidad" ? paginasLugar.find((otra) => otra.nombre === partido) : undefined]
+  .filter((otra): otra is PaginaLugar => Boolean(otra) && otra !== pagina)
+  .concat(pagina)
+  .map((otra) => ({ nombre: `Pintor en ${otra.nombre}`, ruta: otra.ruta }));
 ---
 
 <Base
   titulo={`Pintor en ${nombre} · Diego Ceccato`}
   descripcion={descripcion}
   seccion="pintura"
-  datos={negocioHogar()}
+  datos={[negocioHogar(), migas(pasos)]}
   contacto="pintura"
 >
   <section class="seccion">

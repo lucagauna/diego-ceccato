@@ -44,6 +44,20 @@ export function negocioHogar() {
   };
 }
 
+/** The trail from the home down to a page, for search results: each step a name and a site path. */
+export function migas(pasos: { nombre: string; ruta: `/${string}` }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ nombre: "Inicio", ruta: "/" as const }, ...pasos].map((paso, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: paso.nombre,
+      item: `${SITIO}${paso.ruta}`,
+    })),
+  };
+}
+
 /** Diego as a person, used by the home page. */
 export function personaDiego() {
   return {

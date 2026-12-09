@@ -19,7 +19,7 @@ interface Props {
   /** Which service page this is; marks the active link in the header. */
   seccion?: "pintura" | "arreglos";
   /** schema.org object for this page, serialized as JSON-LD. The only <script> the site ships. */
-  datos?: Record<string, unknown>;
+  datos?: Record<string, unknown> | Record<string, unknown>[];
   /** Origin for the phone-only WhatsApp bar; it pins the main call to action to the bottom of small screens. */
   contacto?: Origen;
   /** Photo shown when the page is shared (WhatsApp, Facebook): a site-relative path and its size in pixels. */
@@ -63,7 +63,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         </>
       )
     }
-    {datos && <script is:inline type="application/ld+json" set:html={JSON.stringify(datos)} />}
+    {[datos ?? []].flat().map((objeto) => <script is:inline type="application/ld+json" set:html={JSON.stringify(objeto)} />)}
     <slot name="head" />
   </head>
   <body class="con-barra">

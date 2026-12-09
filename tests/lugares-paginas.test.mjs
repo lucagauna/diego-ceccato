@@ -75,6 +75,35 @@ test("a zona page names all its partidos, a partido page all its localidades, an
   }
 });
 
+const migasDe = (html) =>
+  scripts(html)
+    .filter(([, atributos]) => /type="application\/ld\+json"/.test(atributos))
+    .map(([, , cuerpo]) => JSON.parse(cuerpo))
+    .find((datos) => datos["@type"] === "BreadcrumbList")
+    ?.itemListElement.map((paso) => [paso.position, paso.name, paso.item]);
+
+test("place and job pages carry breadcrumbs from the home down to themselves", async () => {
+  for (const { nombre } of conTrabajos) {
+    const migas = migasDe(await leer(rutaDe(nombre)));
+    assert.ok(migas, `${rutaDe(nombre)} has no breadcrumbs`);
+    assert.deepEqual(migas[0], [1, "Inicio", `${RAIZ}/`]);
+    assert.deepEqual(migas.at(-1), [migas.length, `Pintor en ${nombre}`, `${RAIZ}/${rutaDe(nombre)}`]);
+    if (partidos.includes(nombre)) {
+      const zona = Object.keys(PARTIDOS_POR_ZONA).find((z) => PARTIDOS_POR_ZONA[z].includes(nombre));
+      assert.deepEqual(migas[1], [2, `Pintor en ${zona}`, `${RAIZ}/${rutaDe(zona)}`]);
+    }
+    if (localidades.includes(nombre)) assert.equal(migas.length, 4, `${rutaDe(nombre)}: Inicio › zona › partido › localidad`);
+  }
+  for (const trabajo of trabajos) {
+    const migas = migasDe(await leer(`trabajos/${trabajo.slug}/`));
+    assert.deepEqual(migas, [
+      [1, "Inicio", `${RAIZ}/`],
+      [2, "Trabajos", `${RAIZ}/trabajos/`],
+      [3, trabajo.titulo, `${RAIZ}/trabajos/${trabajo.slug}/`],
+    ]);
+  }
+});
+
 test("a zona page links to its partidos' pages, and a partido page to its zona", async () => {
   for (const [zona, suyos] of Object.entries(PARTIDOS_POR_ZONA)) {
     for (const partido of suyos.filter((p) => trabajos.some((t) => t.partido === p))) {

@@ -116,3 +116,23 @@ test("llms.txt describes the business and links the service pages", async () => 
   assert.match(llms, new RegExp(`${SITIO}/arreglos-del-hogar/`));
   assert.match(llms, /5491134883317|11 3488 3317/);
 });
+
+test("every page's description fits the 160 characters search engines show", async () => {
+  const mapa = await leer("sitemap-0.xml");
+  for (const [, url] of mapa.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const ruta = url.slice(SITIO.length + 1);
+    const descripcion = (await leer(`${ruta}index.html`)).match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+    const texto = descripcion.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    assert.ok(texto.length > 50 && texto.length <= 160, `/${ruta} description has ${texto.length} characters`);
+  }
+});
+
+test("every link has a name a screen reader can read", async () => {
+  for (const ruta of ["", "pintura/", "arreglos-del-hogar/", "trabajos/"]) {
+    const html = await leer(`${ruta}index.html`);
+    for (const [enlace, atributos, adentro] of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+      const nombre = adentro.replace(/<img[^>]*alt="([^"]+)"[^>]*>/g, " $1 ").replace(/<[^>]*>/g, "").trim();
+      assert.ok(nombre || /aria-label="[^"]+"/.test(atributos), `/${ruta} has a link without a name: ${enlace.slice(0, 120)}`);
+    }
+  }
+});
