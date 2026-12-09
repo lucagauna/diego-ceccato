@@ -232,8 +232,11 @@ a {
     padding-bottom: 84px;
   }
 
+  /* The whole quote block hides, help lines included, so they never sit there without their button. */
   .con-barra .hero .wa--lleno,
-  .con-barra .pedido .wa--lleno {
+  .con-barra .pedido .wa--lleno,
+  .con-barra .hero .pedir,
+  .con-barra .pedido .pedir {
     display: none;
   }
 }

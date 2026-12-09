@@ -50,3 +50,12 @@ test("a job page's buttons, the phone bar included, name the job", { skip: traba
   assert.ok(lista.length >= 2);
   for (const link of lista) assert.ok(link.endsWith(`?text=${esperado}`), `unexpected message in ${link}`);
 });
+
+test("on phones the hero hides its whole quote block, not just the button, so its help lines never float alone", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const carpeta = new URL("../dist/_astro/", import.meta.url);
+  const css = (await Promise.all((await readdir(carpeta)).filter((f) => f.endsWith(".css")).map((f) => readFile(new URL(f, carpeta), "utf8")))).join("\n");
+  const telefono = [...css.matchAll(/@media\s*\((?:max-width:\s*719px|width\s*<=\s*719px)\)\s*\{([\s\S]*?)\}\s*\}/g)].map((m) => m[1]).join("\n");
+  assert.match(telefono, /\.con-barra \.pedido \.pedir/, "the hero's .pedir block must hide on phones");
+  assert.match(telefono, /\.con-barra \.hero \.pedir/, "the hero's .pedir block must hide on phones");
+});
