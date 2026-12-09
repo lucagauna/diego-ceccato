@@ -66,6 +66,14 @@ export function mensajeWhatsApp(origen: Origen, detalle?: Detalle): string {
   return MENSAJES[origen];
 }
 
+/** The plain quote request the home's builder uses when only a place is picked. */
+export const PEDIDO = "Hola Diego, quiero pedirte un presupuesto";
+
+/** The message the home's builder starts from when a trade is picked: painting keeps the painting page's words. */
+export function mensajePedido(oficio: string): string {
+  return oficio === "Pintura" ? MENSAJES.pintura : `${PEDIDO} de ${oficio.toLowerCase()}`;
+}
+
 export function linkWhatsApp(origen: Origen, detalle?: Detalle): string {
   return `https://wa.me/${TELEFONO.e164}?text=${encodeURIComponent(mensajeWhatsApp(origen, detalle))}`;
 }

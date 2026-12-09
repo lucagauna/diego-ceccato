@@ -1,0 +1,80 @@
+---
+/**
+ * "Armá tu mensaje": the visitor taps what they need and where, and the quote button
+ * next to it opens WhatsApp with that request already written.
+ *
+ * Progressive enhancement: the block ships hidden and only its small inline script shows it,
+ * so without JavaScript the page keeps the plain quote button and its generic message.
+ * Must sit inside `.presupuesto`, next to a PedirPresupuesto, whose link the script rewrites.
+ */
+import { PEDIDO, ZONAS, mensajePedido } from "../data/contacto";
+import { rubros } from "../data/servicios";
+
+const oficios = ["Pintura", ...rubros];
+
+// The place is joined with " en ", the same way mensajeWhatsApp joins it on the place pages.
+// It waits for DOMContentLoaded because the button comes after this script in the HTML.
+const codigo = `(() => {
+  const iniciar = () => {
+  const bloque = document.querySelector("[data-armar]");
+  if (!bloque) return;
+  const boton = bloque.closest(".presupuesto").querySelector(".pedir .wa");
+  const vista = bloque.querySelector("[data-armar-vista]");
+  const destino = new URL(boton.href);
+  const inicial = destino.searchParams.get("text");
+  const elegido = (nombre) => bloque.querySelector('[name="' + nombre + '"]:checked');
+  const actualizar = () => {
+    const que = elegido("armar-que");
+    const donde = elegido("armar-donde");
+    const lugar = donde && donde.value ? " en " + donde.value : "";
+    const texto = que || lugar ? (que ? que.value : ${JSON.stringify(PEDIDO)}) + lugar : inicial;
+    boton.href = destino.origin + destino.pathname + "?text=" + encodeURIComponent(texto);
+    vista.textContent = texto;
+  };
+  bloque.addEventListener("change", actualizar);
+  bloque.hidden = false;
+  actualizar();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
+  else iniciar();
+})();`;
+---
+
+<div class="armar" data-armar hidden>
+  <fieldset>
+    <legend>¿Qué necesitás?</legend>
+    <div class="armar__opciones">
+      {oficios.map((oficio) => (
+        <label class="armar__opcion"><input type="radio" name="armar-que" value={mensajePedido(oficio)} /><span>{oficio}</span></label>
+      ))}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>¿Dónde?</legend>
+    <div class="armar__opciones">
+      {ZONAS.map((zona) => (
+        <label class="armar__opcion"><input type="radio" name="armar-donde" value={zona} /><span>{zona}</span></label>
+      ))}
+      <label class="armar__opcion"><input type="radio" name="armar-donde" value="" /><span>Otra zona</span></label>
+    </div>
+  </fieldset>
+  <p class="armar__vista"><span class="armar__rotulo">Se va a mandar este mensaje:</span> <span data-armar-vista></span></p>
+</div>
+<script is:inline data-armar-mensaje set:html={codigo} />
+
+<style>
+  .armar { display: grid; gap: 18px; margin-top: 20px; max-width: 760px; }
+  .armar[hidden] { display: none; }
+  .armar fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .armar legend { padding: 0; margin-bottom: 10px; font-weight: 600; font-size: var(--t-1); }
+  .armar__opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Large tap targets with the radio kept for keyboards and screen readers. */
+  .armar__opcion { position: relative; display: inline-flex; }
+  .armar__opcion input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .armar__opcion span { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 16px; border: 2px solid var(--linea); border-radius: var(--radio); background: var(--pared); font-weight: 600; }
+  .armar__opcion:hover span { border-color: var(--naranja); }
+  .armar__opcion input:checked + span { border-color: var(--naranja); background: var(--naranja); color: var(--tinta-naranja); }
+  .armar__opcion input:focus-visible + span { outline: 3px solid var(--azul); outline-offset: 3px; }
+  .armar__vista { margin: 0; padding: 12px 14px; border-radius: var(--radio); background: var(--pared); }
+  .armar__rotulo { display: block; font-size: var(--t-0); color: var(--tinta-suave); }
+</style>

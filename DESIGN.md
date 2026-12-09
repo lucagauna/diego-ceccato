@@ -152,7 +152,9 @@ Rules:
 | `muestrario/CabeceraPintada` | The header: near-black chip, the DC mark and the name, one link per page underlined in its colour, WhatsApp link on desktop | `seccion` marks the active page; the bar replaces the WhatsApp link on phones |
 | `muestrario/PieMuestra` | The footer: cream chip, colour squares with page links, WhatsApp, phone, Instagram, hours, legal line | Takes the page's `contacto` origin |
 | `Muestras.ts` | The chip data: href, colour class, code, name, text, tone | The single source for header, footer and home. Adding a page means adding a chip |
-| `BotonWhatsApp` | The only contact control. `lleno` for the main action, `texto` elsewhere | `origen` picks the pre-filled message |
+| `BotonWhatsApp` | The only contact control. `lleno` for the main action, `texto` elsewhere | `origen` picks the pre-filled message; `detalle` adds the place or the job |
+| `PedirPresupuesto` | A page's quote button: "Pedir presupuesto por WhatsApp", a line on what tapping does, and a call line | The label lives only here; `llamar={false}` where the text beside it already gives the phone |
+| `ArmarMensaje` | Home only: tap what you need and where, see the message, and the quote button opens WhatsApp with it | Ships hidden and its inline script shows it, so without JavaScript the plain button still works |
 | `BarraWhatsApp` | Fixed bottom bar on phones (<720px) | Carries the hero action; the hero's own button hides on phones |
 | `Chat` | The WhatsApp conversation as bubbles; `marco="telefono"` draws it as a phone screen | Messages come from `Conversaciones.ts`; never invent Diego's lines |
 | `data/servicios.ts` | The four painting lines and the six repair trades | The single source for the service cards |
@@ -199,8 +201,8 @@ Rules:
 - `:focus-visible` ring: 3px `--azul`, 3px offset.
 - Every page has exactly one `h1`. Header links use `aria-current="page"`.
 - Chat panels carry an `aria-label` naming them as an example conversation.
-- No client-side JavaScript except JSON-LD, the before/after script and the
-  photo viewer of a job page. All content is in the HTML. The rule keeps the
+- No client-side JavaScript except JSON-LD, the before/after script, the
+  photo viewer of a job page and the home's message builder. All content is in the HTML. The rule keeps the
   pages fast on a weak phone signal, readable by search engines and whole when
   a script fails; an exception is allowed only when it keeps all three: a small
   inline script, on the pages that use it, over markup that already works

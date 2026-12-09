@@ -16,7 +16,9 @@ for (const ruta of paginas) {
 
   test(`${nombre}: the only scripts are JSON-LD`, async () => {
     const html = await leer(`${ruta}index.html`);
-    for (const [, attrs] of scripts(html)) assert.match(attrs, /type="application\/ld\+json"|data-antes-despues/);
+    // The home alone also carries the message builder's script.
+    const permitidos = ruta === "" ? /type="application\/ld\+json"|data-antes-despues|data-armar-mensaje/ : /type="application\/ld\+json"|data-antes-despues/;
+    for (const [, attrs] of scripts(html)) assert.match(attrs, permitidos);
   });
 
   test(`${nombre}: Open Graph tags and canonical are present`, async () => {

@@ -46,3 +46,10 @@ test("without a detail every origin keeps its own message", async () => {
   const { mensajeWhatsApp } = await import("../src/data/contacto.ts");
   for (const origen of Object.keys(MENSAJES) as (keyof typeof MENSAJES)[]) assert.equal(mensajeWhatsApp(origen), MENSAJES[origen]);
 });
+
+test("the home's message builder asks for a quote of the chosen trade", async () => {
+  const { mensajePedido } = await import("../src/data/contacto.ts");
+  assert.equal(mensajePedido("Pintura"), MENSAJES.pintura);
+  assert.equal(mensajePedido("Plomería"), "Hola Diego, quiero pedirte un presupuesto de plomería");
+  assert.equal(mensajePedido("Puertas, ventanas y cerraduras"), "Hola Diego, quiero pedirte un presupuesto de puertas, ventanas y cerraduras");
+});
