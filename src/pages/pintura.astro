@@ -20,6 +20,7 @@ import { ruta } from "../data/sitio";
 const zonas = listarZonas("y");
 const preguntas = [
   { q: "¿Cómo pido presupuesto?", a: "Mandame una foto de lo que hay que pintar por WhatsApp y te paso presupuesto." },
+  { q: "¿Cuánto sale?", a: "Depende de los metros, del estado de las paredes y de la altura.", enlace: { texto: "Cómo se calcula el precio", ruta: "/cuanto-cuesta-pintar/" as const } },
   { q: "¿En qué zonas trabajás?", a: `${zonas}.` },
   { q: "¿Qué días atendés?", a: `${HORARIO}.` },
 ];
@@ -132,7 +133,7 @@ const preguntas = [
         {preguntas.map((p) => (
           <details class="duda">
             <summary><span>{p.q}</span><span class="duda__mas" aria-hidden="true">+</span></summary>
-            <p>{p.a}</p>
+            <p>{p.a}{p.enlace && <> <a href={ruta(p.enlace.ruta)}>{p.enlace.texto}</a>.</>}</p>
           </details>
         ))}
       </div>

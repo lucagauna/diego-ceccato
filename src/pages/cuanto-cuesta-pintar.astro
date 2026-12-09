@@ -1,0 +1,156 @@
+---
+/**
+ * Pricing page for the "cuánto cuesta / cuánto cobra un pintor" searches.
+ * It publishes no amounts on purpose: it explains what the price depends on
+ * and sends the visitor to ask for a quote with a photo, as Diego works.
+ */
+import Base from "../layouts/Base.astro";
+import BotonWhatsApp from "../components/BotonWhatsApp.astro";
+import PorLugar from "../components/PorLugar.astro";
+import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
+import { migas } from "../data/schema";
+import { ruta } from "../data/sitio";
+
+const factores = [
+  { nombre: "Los metros", texto: "Cuántas paredes, techos y aberturas hay que pintar." },
+  { nombre: "El estado de las paredes", texto: "Las grietas y la humedad se reparan antes de pintar, para que la pintura dure." },
+  { nombre: "La altura y el acceso", texto: "Un techo alto, un frente o una medianera no se pintan igual que una pared de un ambiente." },
+  { nombre: "La superficie", texto: "Pared, hierro o madera: cada una lleva una preparación distinta." },
+];
+
+const preguntas = [
+  {
+    q: "¿Cuánto sale pintar un ambiente?",
+    a: "Depende de los metros, del estado de las paredes y de la altura. Mandame una foto por WhatsApp y te paso presupuesto.",
+  },
+  {
+    q: "¿Por qué no hay precios publicados?",
+    a: "Porque dos paredes con los mismos metros pueden necesitar trabajos muy distintos: una con humedad lleva reparación antes de pintar. Con la foto te paso un precio para tu caso.",
+  },
+  { q: "¿Cómo pido presupuesto?", a: "Mandame una foto de lo que hay que pintar por WhatsApp y te paso presupuesto." },
+  { q: "¿En qué zonas trabajás?", a: `${listarZonas("y")}.` },
+];
+
+const datos = [
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: preguntas.map((p) => ({
+      "@type": "Question",
+      name: p.q,
+      acceptedAnswer: { "@type": "Answer", text: p.a },
+    })),
+  },
+  migas([
+    { nombre: "Pintura", ruta: "/pintura/" },
+    { nombre: "Cuánto cuesta pintar", ruta: "/cuanto-cuesta-pintar/" },
+  ]),
+];
+---
+
+<Base
+  titulo="Cuánto cuesta pintar en Tigre y Zona Norte · Diego Ceccato"
+  descripcion="Cómo se calcula el precio de pintar tu casa en Tigre y Zona Norte: metros, estado de las paredes, altura y superficie. Presupuesto por WhatsApp."
+  seccion="pintura"
+  datos={datos}
+  contacto="pintura"
+>
+  <section class="pedido">
+    <div class="contenedor">
+      <p class="ceja"><a href={ruta("/pintura/")}>Pintura</a> · Precios</p>
+      <h1>¿Cuánto cuesta pintar en Tigre y Zona Norte?</h1>
+      <p class="hero__lead">
+        Depende de cuatro cosas: los metros, el estado de las paredes, la altura y la superficie. Por eso no hay un precio fijo:
+        mandame una foto por WhatsApp y te paso presupuesto para tu caso.
+      </p>
+      <BotonWhatsApp origen="pintura">Mandar la foto</BotonWhatsApp>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <p class="ceja">Cómo se calcula</p>
+      <h2>Lo que cambia el precio de una pintura.</h2>
+      <div class="tarjetas">
+        {factores.map((f, i) => (
+          <div class="tarjeta">
+            <span class="tarjeta__num">0{i + 1}</span>
+            <h3>{f.nombre}</h3>
+            <p>{f.texto}</p>
+          </div>
+        ))}
+      </div>
+      <p class="nota">
+        30 años de oficio y trabajo solo: el que presupuesta hace el trabajo. Mirá <a href={ruta("/trabajos/")}>los trabajos terminados</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="seccion banda">
+    <div class="contenedor dos">
+      <div>
+        <p class="ceja">Preguntas</p>
+        <h2>Lo que todos preguntan sobre el precio.</h2>
+        <PorLugar rotulo="Trabajos en:" />
+      </div>
+      <div class="acordeon">
+        {preguntas.map((p) => (
+          <details class="duda">
+            <summary><span>{p.q}</span><span class="duda__mas" aria-hidden="true">+</span></summary>
+            <p>{p.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre">
+    <div class="contenedor cierre__grilla">
+      <div>
+        <h2>¿Qué hay que pintar?</h2>
+        <p>Mandame una foto por WhatsApp y te paso presupuesto. O llamá al <a href={linkTelefono()}>{TELEFONO.visible}</a>, {HORARIO.toLowerCase()}.</p>
+      </div>
+      <div class="cierre__accion">
+        <BotonWhatsApp origen="pintura">Pedir presupuesto</BotonWhatsApp>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ceja { margin: 0 0 10px; font-size: var(--t-0); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--azul); }
+  .ceja a { color: inherit; }
+
+  .pedido { padding-block: clamp(32px, 6vw, 72px) var(--seccion); border-bottom: 1px solid var(--linea); }
+  .pedido h1 { font-size: var(--t-5); max-width: 20ch; }
+  .pedido .hero__lead { max-width: 60ch; }
+
+  h2 { max-width: 24ch; }
+
+  .tarjetas { display: grid; gap: 16px; }
+  @media (min-width: 720px) { .tarjetas { grid-template-columns: repeat(2, 1fr); } }
+  .tarjeta { padding: 20px; border: 2px solid var(--azul); border-radius: var(--radio); display: grid; gap: 4px; }
+  .tarjeta__num { font-weight: 600; color: var(--azul); }
+  .tarjeta h3 { margin: 0; }
+  .tarjeta p { margin: 0; color: var(--tinta-suave); }
+  .nota { margin: 24px 0 0; color: var(--tinta-suave); }
+
+  .banda { background: var(--imprimacion); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+
+  .acordeon { border-top: 1px solid var(--linea); }
+  .duda { border-bottom: 1px solid var(--linea); }
+  .duda summary { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; cursor: pointer; list-style: none; font-weight: 600; font-size: var(--t-1); }
+  .duda summary::-webkit-details-marker { display: none; }
+  .duda__mas { color: var(--azul); transition: transform 200ms ease; }
+  .duda[open] .duda__mas { transform: rotate(45deg); }
+  .duda p { margin: 0 0 14px; color: var(--tinta-suave); }
+
+  .cierre { background: var(--azul); color: #fff; padding-block: var(--seccion); }
+  .cierre__grilla { display: grid; gap: 24px 48px; align-items: center; }
+  @media (min-width: 820px) { .cierre__grilla { grid-template-columns: 1.2fr 1fr; } }
+  .cierre h2 { color: #fff; font-size: var(--t-5); }
+  .cierre p { margin: 0; }
+  .cierre a { color: #fff; font-weight: 600; }
+  .cierre__accion { display: grid; gap: 12px; justify-items: start; }
+  .cierre :global(.wa--lleno) { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
+</style>
