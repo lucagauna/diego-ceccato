@@ -12,7 +12,8 @@ const portada = main.match(/<section[^>]*class="portada[^"]*"[\s\S]*?<\/section>
 test("the home's first screen says what Diego does without asking for a mouse", () => {
   assert.doesNotMatch(home, /Pasá el mouse/);
   assert.match(portada, /<h1[^>]*>Diego Ceccato <span[^>]*>Pintor en Tigre y Zona Norte<\/span><\/h1>/);
-  assert.match(portada, /Pinto y arreglo casas hace 30 años\. Mandame una foto por WhatsApp y te paso presupuesto\./);
+  // S6 of odd/tasks/ux-avatar.md moved the "30 años" sentence into Diego's introduction.
+  assert.match(portada, /Mandame una foto por WhatsApp y te paso presupuesto\./);
 });
 
 test("the home's first screen has the quote button and a real photo of a finished job", () => {

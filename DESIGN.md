@@ -67,7 +67,7 @@ button or the before/after handle.
 | `--imprimacion-2` | `#e9e7e0` | The same surface on hover |
 | `--linea` | `#d6d4ce` | Rules, borders, dividers |
 | `--tinta` | `#23282d` | Body text, headings |
-| `--tinta-suave` | `#5a6168` | Secondary text, captions |
+| `--tinta-suave` | `#5a6168` | Only dates, captions and labels. Content a visitor needs (leads, service text, answers, hours) uses `--tinta` |
 | `--azul` | `#1b4b86` | Painting: chip 01, eyebrows and links on the painting page, focus ring |
 | `--naranja` | `#ee7106` | The logo orange. Repairs: chip 02, its underline in the header |
 | `--naranja-texto` | `#a84b00` | The same orange for small text on the wall (eyebrows, numbers) |
@@ -95,10 +95,10 @@ industrial and tight in display, honest and clear in text.
 
 | Role | Family | Weight | Case | Line height |
 |---|---|---|---|---|
-| Display (h1, chip names, the home name) | `--fuente-titulo` = Barlow Condensed | 700 | Sentence case; UPPERCASE for chip names and the home name | 0.9–1.1 |
+| Display (h1, chip names, the home name) | `--fuente-titulo` = Barlow Condensed | 700 | Sentence case; UPPERCASE only for the brand name (header mark and the home h1): capitals hide the shape of words, which costs readers over 50 | 0.9–1.1 |
 | h2, h3, facts (`.hechos dt`), brand | Barlow Condensed | 700 | Sentence case | 1.02–1.1 |
 | Body | `--fuente` = Barlow | 400 | Sentence case | 1.55 |
-| Labels, eyebrows, nav, buttons | Barlow | 600 | Eyebrows UPPERCASE, +0.06em tracking | 1.4 |
+| Labels, eyebrows, nav, buttons | Barlow | 600 | Eyebrows in sentence case, no tracking | 1.4 |
 
 Scale (base 18px, ratio ~1.25):
 
@@ -158,11 +158,14 @@ Rules:
 | `PedirPresupuesto` | A page's quote button: "Pedir presupuesto por WhatsApp", a line on what tapping does, and a call line | The label lives only here; `llamar={false}` where the text beside it already gives the phone |
 | `ComoFunciona` | Home only: "Así de simple", asking for a quote in three numbered steps, including how to attach a photo | Replaces the home's quote paragraph and keeps its words; sits above `ArmarMensaje` |
 | `ArmarMensaje` | Home only: tap what you need and where, see the message, and the quote button opens WhatsApp with it | Ships hidden and its inline script shows it, so without JavaScript the plain button still works |
-| `BarraWhatsApp` | Fixed bottom bar on phones (<720px) | Carries the hero action; the hero's own button hides on phones |
+| `BarraWhatsApp` | Fixed bottom bar on phones (<720px): "Llamar" and the WhatsApp quote button | Carries the hero actions; the hero's own buttons hide on phones |
+| `ListaTrabajos` | Grid of job cards: cover, the service in its colour, title, date and "Ver las N fotos →" | The button says in words that the card opens, for visitors who would not guess it |
 | `Chat` | The WhatsApp conversation as bubbles; `marco="telefono"` draws it as a phone screen | Messages come from `Conversaciones.ts`; never invent Diego's lines |
 | `data/servicios.ts` | The four painting lines and the six repair trades | The single source for the service cards |
 | `Pendiente` | Visible marker for content Diego still owes | Dashed border; counted by tests via `data-pendiente` |
-| `AntesDespues` | Before/after slider for finished jobs | Both photos in the HTML; the only inline script besides JSON-LD |
+| `AntesDespues` | Before/after of a finished job: both photos side by side, labelled, with a big "Las dos / Antes / Después" choice | No dragging and no script: radio buttons and CSS. One per row on desktop so the photos stay large |
+| `BotonLlamar` | Outlined call button; `corto` reads "Llamar" | Sits next to WhatsApp in the phone bar and the home hero; WhatsApp stays the green main action |
+| `ZonasDondeTrabajo` | Home: "¿Trabajo en tu zona?", the service areas in large | An area links to its place page only when that page exists |
 | `pages/trabajos/` | The jobs Diego publishes himself: a grid of covers and one page per job | Built from the database at build time (`data/publicados.ts`); 4:5 covers, the title is the kind of job and the neighbourhood, never an address |
 | `Publicador.ts` + `pages/publicar-trabajo.astro` | Diego's hidden page to publish a job | Four numbered steps because they are a sequence; the privacy reminder must be ticked; uses the tool layout, not the public chrome |
 
@@ -201,8 +204,8 @@ Rules:
 - `:focus-visible` ring: 3px `--azul`, 3px offset.
 - Every page has exactly one `h1`. Header links use `aria-current="page"`.
 - Chat panels carry an `aria-label` naming them as an example conversation.
-- No client-side JavaScript except JSON-LD, the before/after script, the
-  photo viewer of a job page and the home's message builder. All content is in the HTML. The rule keeps the
+- No client-side JavaScript except JSON-LD, the photo viewer of a job page and
+  the home's message builder. All content is in the HTML. The rule keeps the
   pages fast on a weak phone signal, readable by search engines and whole when
   a script fails; an exception is allowed only when it keeps all three: a small
   inline script, on the pages that use it, over markup that already works

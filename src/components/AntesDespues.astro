@@ -1,11 +1,11 @@
 ---
 /**
- * Before/after comparison of one job.
+ * Before/after of one job: both photos side by side, each labelled, and a big three-way
+ * choice ("Las dos", "Antes", "Después") to see just one of them larger.
  *
- * Without JavaScript both photos render side by side, labelled, so the content is
- * always in the HTML. With JavaScript (a tiny inline script, the only one on the
- * site besides JSON-LD) the "after" photo overlays the "before" one and a native
- * range input moves the divider: works with touch, mouse and keyboard.
+ * No dragging and no JavaScript: the choice is a group of radio buttons and CSS shows or
+ * hides each photo. Dragging a divider was a gesture many visitors aged 50+ never found,
+ * and on phones it fought with scrolling the page.
  */
 interface Foto {
   src: string;
@@ -19,195 +19,67 @@ interface Props {
   despues: Foto;
   /** What and where, e.g. "Living en Benavídez". Shown as the caption. */
   titulo: string;
-  /** Starting position of the divider, 0 to 100. */
-  inicio?: number;
-  /**
-   * The inline script wires every figure on the page, so only one instance has
-   * to ship it. Pass false on the second and later figures of a page.
-   */
-  script?: boolean;
   class?: string;
 }
 
-const { antes, despues, titulo, inicio = 50, script = true, class: extra = "" } = Astro.props;
+const { antes, despues, titulo, class: extra = "" } = Astro.props;
+
+// One radio group per figure, named after its title so two figures never share a group.
+const grupo = `ver-${titulo.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+const opciones = [
+  { valor: "dos", texto: "Las dos" },
+  { valor: "antes", texto: "Antes" },
+  { valor: "despues", texto: "Después" },
+] as const;
 ---
 
-<figure class:list={["antes-despues", extra]} data-comparar style={`--pos: ${inicio}%`}>
+<figure class:list={["antes-despues", extra]}>
+  {opciones.map((o, i) => (
+    <input class={`antes-despues__op antes-despues__op--${o.valor}`} type="radio" name={grupo} id={`${grupo}-${o.valor}`} value={o.valor} checked={i === 0} />
+  ))}
+  <div class="antes-despues__elegir" aria-hidden="false">
+    {opciones.map((o) => <label for={`${grupo}-${o.valor}`}>{o.texto}</label>)}
+  </div>
   <div class="antes-despues__fotos">
-    <img class="antes-despues__antes" src={antes.src} alt={antes.alt} width={antes.width} height={antes.height} loading="lazy" decoding="async" />
-    <img class="antes-despues__despues" src={despues.src} alt={despues.alt} width={despues.width} height={despues.height} loading="lazy" decoding="async" />
-    <span class="antes-despues__rotulo antes-despues__rotulo--antes" aria-hidden="true">Antes</span>
-    <span class="antes-despues__rotulo antes-despues__rotulo--despues" aria-hidden="true">Después</span>
-    <input
-      class="antes-despues__control"
-      type="range"
-      min="0"
-      max="100"
-      step="1"
-      value={inicio}
-      aria-label={`Comparar antes y después: ${titulo}`}
-      hidden
-    />
+    <div class="antes-despues__foto antes-despues__foto--antes">
+      <img src={antes.src} alt={antes.alt} width={antes.width} height={antes.height} loading="lazy" decoding="async" />
+      <span class="antes-despues__rotulo">Antes</span>
+    </div>
+    <div class="antes-despues__foto antes-despues__foto--despues">
+      <img src={despues.src} alt={despues.alt} width={despues.width} height={despues.height} loading="lazy" decoding="async" />
+      <span class="antes-despues__rotulo antes-despues__rotulo--despues">Después</span>
+    </div>
   </div>
   <figcaption>{titulo}</figcaption>
 </figure>
 
-{script && (
-<script is:inline data-antes-despues>
-  (function () {
-    // Runs once the whole page is parsed, so figures placed after this script are wired too.
-    var iniciar = function () {
-      document.querySelectorAll("[data-comparar]").forEach(function (figura) {
-        var control = figura.querySelector("input[type=range]");
-        if (!control) return;
-        var mover = function () { figura.style.setProperty("--pos", control.value + "%"); };
-        control.hidden = false;
-        figura.classList.add("antes-despues--activo");
-        control.addEventListener("input", mover);
-        mover();
-      });
-    };
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar);
-    else iniciar();
-  })();
-</script>
-)}
-
 <style>
-  .antes-despues {
-    margin: 0;
-  }
+  .antes-despues { margin: 0; display: grid; gap: 10px; }
 
-  /* Baseline, no JavaScript: two labelled photos side by side. */
-  .antes-despues__fotos {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  /* The radios stay in the page for keyboards and screen readers; their labels are the buttons. */
+  .antes-despues__op { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 
-  .antes-despues__fotos img {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radio);
-  }
+  .antes-despues__elegir { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--tinta); border-radius: var(--radio); overflow: hidden; }
+  .antes-despues__elegir label { display: grid; place-items: center; min-height: 48px; padding: 6px 8px; font-weight: 600; text-align: center; cursor: pointer; background: var(--pared); color: var(--tinta); }
+  .antes-despues__elegir label + label { border-left: 2px solid var(--tinta); }
 
-  .antes-despues__rotulo {
-    position: absolute;
-    top: 10px;
-    padding: 3px 9px;
-    border-radius: 4px;
-    background: rgb(29 35 41 / 0.78);
-    color: #fff;
-    font-size: 0.85rem;
-    font-weight: 600;
-    pointer-events: none;
-  }
+  .antes-despues__op--dos:checked ~ .antes-despues__elegir label[for$="-dos"],
+  .antes-despues__op--antes:checked ~ .antes-despues__elegir label[for$="-antes"],
+  .antes-despues__op--despues:checked ~ .antes-despues__elegir label[for$="-despues"] { background: var(--tinta); color: var(--pared); }
 
-  .antes-despues__rotulo--antes {
-    left: 10px;
-  }
+  .antes-despues__op:focus-visible ~ .antes-despues__elegir { outline: 3px solid var(--azul); outline-offset: 3px; }
 
-  .antes-despues__rotulo--despues {
-    right: 10px;
-  }
+  .antes-despues__fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .antes-despues__op--antes:checked ~ .antes-despues__fotos,
+  .antes-despues__op--despues:checked ~ .antes-despues__fotos { grid-template-columns: 1fr; }
+  .antes-despues__op--antes:checked ~ .antes-despues__fotos .antes-despues__foto--despues,
+  .antes-despues__op--despues:checked ~ .antes-despues__fotos .antes-despues__foto--antes { display: none; }
 
-  figcaption {
-    margin-top: 8px;
-    color: var(--tinta-suave);
-    font-size: var(--t-0);
-  }
+  .antes-despues__foto { position: relative; }
+  .antes-despues__foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radio); }
 
-  /* Enhanced: the "after" photo overlays the "before" one, clipped at --pos. */
-  .antes-despues--activo .antes-despues__fotos {
-    display: block;
-    overflow: hidden;
-    border-radius: var(--radio);
-    touch-action: pan-y;
-  }
+  .antes-despues__rotulo { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: var(--radio); background: var(--tinta); color: var(--pared); font-size: var(--t-0); font-weight: 600; }
+  .antes-despues__rotulo--despues { background: var(--azul); }
 
-  .antes-despues--activo img {
-    display: block;
-    border-radius: 0;
-  }
-
-  .antes-despues--activo .antes-despues__despues {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    clip-path: inset(0 0 0 var(--pos));
-  }
-
-  /* Divider line */
-  .antes-despues--activo .antes-despues__fotos::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--pos);
-    width: 2px;
-    margin-left: -1px;
-    background: #fff;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
-    pointer-events: none;
-  }
-
-  /* The range covers the whole photo; only its thumb is visible. */
-  .antes-despues__control {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    background: transparent;
-    appearance: none;
-    cursor: ew-resize;
-  }
-
-  .antes-despues__control::-webkit-slider-runnable-track {
-    background: transparent;
-    height: 100%;
-  }
-
-  .antes-despues__control::-moz-range-track {
-    background: transparent;
-    height: 100%;
-  }
-
-  .antes-despues__control::-webkit-slider-thumb {
-    appearance: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #fff;
-    border: 2px solid var(--azul);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
-    cursor: ew-resize;
-  }
-
-  .antes-despues__control::-moz-range-thumb {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #fff;
-    border: 2px solid var(--azul);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
-    cursor: ew-resize;
-  }
-
-  .antes-despues__control:focus-visible {
-    outline: none;
-  }
-
-  .antes-despues__control:focus-visible::-webkit-slider-thumb {
-    outline: 3px solid var(--azul);
-    outline-offset: 3px;
-  }
-
-  .antes-despues__control:focus-visible::-moz-range-thumb {
-    outline: 3px solid var(--azul);
-    outline-offset: 3px;
-  }
+  .antes-despues figcaption { font-weight: 600; }
 </style>

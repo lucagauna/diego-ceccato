@@ -70,7 +70,7 @@ const preguntas = [
   <section class="banda">
     <div class="contenedor">
       <p class="ceja">Trabajos terminados</p>
-      <h2>Arrastrá la línea y mirá el antes y el después.</h2>
+      <h2>Mirá el antes y el después.</h2>
       <div class="comparar">
         <AntesDespues
           titulo="Baño con humedad. Rincón."
@@ -78,13 +78,11 @@ const preguntas = [
           despues={{ src: ruta("/img/trabajos/bano-rincon-despues.webp"), alt: "Después: la misma pared reparada y pintada de blanco", width: 1080, height: 1350 }}
         />
         <AntesDespues
-          script={false}
           titulo="Techo de madera."
           antes={{ src: ruta("/img/trabajos/techo-madera-antes.webp"), alt: "Antes: techo de machimbre y vigas de madera oscura", width: 1080, height: 1350 }}
           despues={{ src: ruta("/img/trabajos/techo-madera-despues.webp"), alt: "Después: el mismo techo pintado de blanco", width: 1080, height: 1350 }}
         />
         <AntesDespues
-          script={false}
           titulo="Frente de un local. Carapachay."
           antes={{ src: ruta("/img/trabajos/exterior-carapachay-antes.webp"), alt: "Antes: columna exterior con la pintura descascarada", width: 1080, height: 1350 }}
           despues={{ src: ruta("/img/trabajos/exterior-carapachay-despues.webp"), alt: "Después: el arco y la columna reparados y pintados", width: 1080, height: 1350 }}
@@ -160,7 +158,7 @@ const preguntas = [
 </Base>
 
 <style>
-  .ceja { margin: 0 0 10px; font-size: var(--t-0); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--azul); }
+  .ceja { margin: 0 0 10px; font-size: var(--t-0); font-weight: 600; color: var(--azul); }
 
   .pedido { padding-block: clamp(32px, 6vw, 72px) var(--seccion); border-bottom: 1px solid var(--linea); }
   .pedido__grilla { display: grid; gap: 32px 48px; align-items: center; }
@@ -175,12 +173,13 @@ const preguntas = [
   .tarjeta { padding: 20px; border: 2px solid var(--azul); border-radius: var(--radio); display: grid; gap: 4px; }
   .tarjeta__num { font-weight: 600; color: var(--azul); }
   .tarjeta h3 { margin: 0; }
-  .tarjeta p { margin: 0; color: var(--tinta-suave); }
+  .tarjeta p { margin: 0; color: var(--tinta); }
 
   .banda { background: var(--imprimacion); padding-block: var(--seccion); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
-  .comparar,
+  /* One before/after per row: each holds two photos, and side by side they must stay large. */
+  .comparar { display: grid; gap: 32px; margin-bottom: 32px; max-width: 760px; }
   .trabajos { display: grid; gap: 16px; margin-bottom: 16px; }
-  @media (min-width: 720px) { .comparar, .trabajos { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 720px) { .trabajos { grid-template-columns: repeat(3, 1fr); } }
   .trabajos figure,
   .proceso figure { margin: 0; }
   .trabajos img,
@@ -198,7 +197,7 @@ const preguntas = [
   .duda summary::-webkit-details-marker { display: none; }
   .duda__mas { color: var(--azul); transition: transform 200ms ease; }
   .duda[open] .duda__mas { transform: rotate(45deg); }
-  .duda p { margin: 0 0 14px; color: var(--tinta-suave); }
+  .duda p { margin: 0 0 14px; color: var(--tinta); }
 
   .cierre { background: var(--azul); color: #fff; padding-block: var(--seccion); }
   .cierre__grilla { display: grid; gap: 24px 48px; align-items: center; }

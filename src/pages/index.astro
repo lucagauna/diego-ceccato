@@ -7,11 +7,12 @@
  */
 import Base from "../layouts/Base.astro";
 import ArmarMensaje from "../components/ArmarMensaje.astro";
+import BotonLlamar from "../components/BotonLlamar.astro";
 import ComoFunciona from "../components/ComoFunciona.astro";
 import ListaTrabajos from "../components/ListaTrabajos.astro";
 import PedirPresupuesto from "../components/PedirPresupuesto.astro";
-import PorLugar from "../components/PorLugar.astro";
-import { HORARIO, PERFIL_GOOGLE, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
+import ZonasDondeTrabajo from "../components/ZonasDondeTrabajo.astro";
+import { HORARIO, PERFIL_GOOGLE, listarZonas } from "../data/contacto";
 import { hayTrabajos, trabajos } from "../data/publicados";
 import { personaDiego } from "../data/schema";
 import { ruta } from "../data/sitio";
@@ -28,9 +29,22 @@ import { ruta } from "../data/sitio";
       <div>
         <p class="portada__ceja">Pintura y arreglos · Tigre y Zona Norte</p>
         <h1>Diego Ceccato <span class="portada__oficio">Pintor en Tigre y Zona Norte</span></h1>
-        <p class="portada__lead">Pinto y arreglo casas hace 30 años. Mandame una foto por WhatsApp y te paso presupuesto.</p>
-        <PedirPresupuesto origen="inicio" llamar={false} />
-        <p class="portada__contacto"><a href={linkTelefono()}>{TELEFONO.visible}</a> · {HORARIO}</p>
+        <!-- Diego prefers not to show his face: his DC mark stands in for the photo, and he speaks in first person. -->
+        <div class="portada__yo">
+          <img src={ruta("/img/marca/isotipo-dc.svg")} alt="" width="80" height="50" />
+          <p><strong>Hola, soy Diego.</strong> Pinto y arreglo casas en Tigre y Zona Norte hace 30 años.</p>
+        </div>
+        <ul class="sellos">
+          <li>30 años de oficio</li>
+          <li>Trabajo solo</li>
+          <li>Zona Norte</li>
+          <li>{HORARIO}</li>
+        </ul>
+        <p class="portada__lead">Mandame una foto por WhatsApp y te paso presupuesto.</p>
+        <div class="portada__botones">
+          <PedirPresupuesto origen="inicio" llamar={false} />
+          <BotonLlamar class="portada__llamar" />
+        </div>
       </div>
 
       <figure class="portada__foto">
@@ -94,6 +108,8 @@ import { ruta } from "../data/sitio";
     )
   }
 
+  <ZonasDondeTrabajo />
+
   <section class="seccion">
     <div class="contenedor">
       <div class="presupuesto">
@@ -105,8 +121,6 @@ import { ruta } from "../data/sitio";
           <PedirPresupuesto origen="inicio" />
         </div>
       </div>
-
-      <PorLugar rotulo="Trabajos en:" />
     </div>
   </section>
 </Base>
@@ -124,9 +138,7 @@ import { ruta } from "../data/sitio";
     margin: 0 0 12px;
     font-size: var(--t-0);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--tinta-suave);
+    color: var(--tinta);
   }
 
   .portada h1 {
@@ -145,8 +157,16 @@ import { ruta } from "../data/sitio";
   }
 
   .portada__lead { font-size: var(--t-1); max-width: 38ch; margin: 0 0 24px; }
-  .portada__contacto { margin: 20px 0 0; color: var(--tinta-suave); }
-  .portada__contacto a { font-weight: 600; color: var(--tinta); }
+  .portada__yo { display: flex; gap: 16px; align-items: center; margin: 0 0 18px; }
+  .portada__yo img { flex: none; width: 80px; height: auto; }
+  .portada__yo p { margin: 0; font-size: var(--t-1); }
+
+  /* Four facts as checked seals: read at a glance, before any paragraph. */
+  .sellos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; max-width: 34rem; }
+  .sellos li { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: var(--radio); background: var(--imprimacion); font-weight: 600; line-height: 1.2; }
+  .sellos li::before { content: "✓"; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--naranja); color: var(--tinta-naranja); font-size: 0.85em; }
+
+  .portada__botones { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px; }
 
   .portada__foto { margin: 0; }
   /* 4:5 on desktop; a shorter crop on phones so the photo does not push everything down. */
@@ -165,7 +185,7 @@ import { ruta } from "../data/sitio";
   }
 
   .oficio__cabeza h2 { margin: 0 0 12px; }
-  .oficio__cabeza p { margin: 0; font-size: var(--t-1); color: var(--tinta-suave); }
+  .oficio__cabeza p { margin: 0; font-size: var(--t-1); color: var(--tinta); }
 
   /* Two big paint chips: each service keeps its colour from the header and footer. */
   .servicios {
@@ -207,7 +227,6 @@ import { ruta } from "../data/sitio";
     font-family: var(--fuente-titulo);
     font-size: var(--t-3);
     line-height: 1;
-    text-transform: uppercase;
   }
 
   .servicio p { margin: 0; flex: 1; }

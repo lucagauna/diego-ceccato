@@ -22,11 +22,13 @@ const { trabajos, nivel: Titulo = "h2" } = Astro.props;
       <li>
         <a class="obra" href={ruta(`/trabajos/${trabajo.slug}/`)}>
           <FotoTrabajo foto={trabajo.fotos[0]} alt="" loading={i < 3 ? "eager" : "lazy"} />
+          <span class:list={["obra__servicio", trabajo.tipo === "arreglos" ? "obra__servicio--naranja" : "obra__servicio--azul"]}>
+            {trabajo.tipo === "arreglos" ? "Arreglos del hogar" : "Pintura"}
+          </span>
           <Titulo>{trabajo.titulo}</Titulo>
-          <p>
-            {trabajo.fechaLarga}
-            {trabajo.fotos.length > 1 && `, ${trabajo.fotos.length} fotos`}
-          </p>
+          <p>{trabajo.fechaLarga}</p>
+          {/* The whole card is a link; this says so in words, for visitors who would not guess it. */}
+          <span class="obra__ver">{trabajo.fotos.length === 1 ? "Ver la foto →" : `Ver las ${trabajo.fotos.length} fotos →`}</span>
         </a>
       </li>
     ))
@@ -78,4 +80,30 @@ const { trabajos, nivel: Titulo = "h2" } = Astro.props;
     margin: 4px 0 0;
     color: var(--tinta-suave);
   }
+
+  /* The service in its colour: blue is painting, orange is home repairs, as everywhere on the site. */
+  .obra__servicio {
+    display: inline-block;
+    margin: 12px 0 0;
+    padding: 2px 10px;
+    border-radius: var(--radio);
+    font-weight: 600;
+  }
+
+  .obra__servicio + :is(h2, h3) { margin-top: 8px; }
+  .obra__servicio--azul { background: #e8eef7; color: var(--azul); }
+  .obra__servicio--naranja { background: #fdeee0; color: var(--naranja-texto); }
+
+  .obra__ver {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    margin-top: 12px;
+    padding: 0 16px;
+    border-radius: var(--radio);
+    background: var(--imprimacion);
+    font-weight: 600;
+  }
+
+  .obra:hover .obra__ver { background: var(--imprimacion-2); }
 </style>

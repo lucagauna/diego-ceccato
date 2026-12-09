@@ -236,14 +236,15 @@ a {
   .con-barra .hero .wa--lleno,
   .con-barra .pedido .wa--lleno,
   .con-barra .hero .pedir,
-  .con-barra .pedido .pedir {
+  .con-barra .pedido .pedir,
+  .con-barra .hero .llamar {
     display: none;
   }
 }
 
 .hechos dd {
   margin: 2px 0 0;
-  color: var(--tinta-suave);
+  color: var(--tinta);
   font-size: var(--t-0);
 }
 

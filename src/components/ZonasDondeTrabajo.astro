@@ -1,0 +1,40 @@
+---
+/**
+ * "¿Trabajo en tu zona?": the service areas in large, so a visitor finds their own at a glance.
+ * An area links to its place page when that page exists (it has jobs); otherwise it is plain text,
+ * never a link to a page that is not built.
+ */
+import { ZONAS } from "../data/contacto";
+import { paginasLugar } from "../data/publicados";
+import { ruta } from "../data/sitio";
+
+const zonas = ZONAS.map((nombre) => ({ nombre, pagina: paginasLugar.find((p) => p.nombre === nombre) }));
+---
+
+<section class="zonas seccion">
+  <div class="contenedor">
+    <h2>¿Trabajo en tu zona?</h2>
+    <p class="zonas__lead">Estas son las zonas donde trabajo. Las que tienen enlace muestran trabajos hechos ahí.</p>
+    <ul class="zonas__lista">
+      {zonas.map(({ nombre, pagina }) => (
+        <li>
+          {pagina ? (
+            <a class="zonas__zona zonas__zona--enlace" href={ruta(pagina.ruta)}>{nombre}</a>
+          ) : (
+            <span class="zonas__zona">{nombre}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .zonas h2 { margin-bottom: 10px; }
+  .zonas__lead { margin: 0 0 20px; }
+  .zonas__lista { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: none; }
+  .zonas__zona { display: inline-flex; align-items: center; min-height: 52px; padding: 8px 18px; border: 2px solid var(--linea); border-radius: var(--radio); font-weight: 600; font-size: var(--t-1); color: var(--tinta); }
+  .zonas__zona--enlace { border-color: var(--azul); background: #e8eef7; color: var(--azul); text-decoration: none; }
+  .zonas__zona--enlace::after { content: " →"; white-space: pre; }
+  .zonas__zona--enlace:hover { background: var(--azul); color: #fff; }
+</style>
