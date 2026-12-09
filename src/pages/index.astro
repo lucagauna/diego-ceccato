@@ -8,6 +8,7 @@
 import Base from "../layouts/Base.astro";
 import { muestras } from "../components/Muestras";
 import ArmarMensaje from "../components/ArmarMensaje.astro";
+import ComoFunciona from "../components/ComoFunciona.astro";
 import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import PorLugar from "../components/PorLugar.astro";
 import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
@@ -74,10 +75,7 @@ import { ruta } from "../data/sitio";
 
       <div class="presupuesto">
         <div>
-          <p class="presupuesto__texto">
-            Para el presupuesto, mandame una foto por WhatsApp de lo que hay que pintar o arreglar y te digo cuánto sale. Atiendo
-            {" "}{HORARIO.toLowerCase()}.
-          </p>
+          <ComoFunciona />
           <ArmarMensaje />
         </div>
         <div class="presupuesto__acciones">
@@ -220,7 +218,6 @@ import { ruta } from "../data/sitio";
     .presupuesto { padding: 32px; gap: 24px; }
   }
 
-  .presupuesto__texto { margin: 0; max-width: 52ch; }
 
   .presupuesto__acciones {
     display: flex;

@@ -154,6 +154,7 @@ Rules:
 | `Muestras.ts` | The chip data: href, colour class, code, name, text, tone | The single source for header, footer and home. Adding a page means adding a chip |
 | `BotonWhatsApp` | The only contact control. `lleno` for the main action, `texto` elsewhere | `origen` picks the pre-filled message; `detalle` adds the place or the job |
 | `PedirPresupuesto` | A page's quote button: "Pedir presupuesto por WhatsApp", a line on what tapping does, and a call line | The label lives only here; `llamar={false}` where the text beside it already gives the phone |
+| `ComoFunciona` | Home only: "Así de simple", asking for a quote in three numbered steps, including how to attach a photo | Replaces the home's quote paragraph and keeps its words; sits above `ArmarMensaje` |
 | `ArmarMensaje` | Home only: tap what you need and where, see the message, and the quote button opens WhatsApp with it | Ships hidden and its inline script shows it, so without JavaScript the plain button still works |
 | `BarraWhatsApp` | Fixed bottom bar on phones (<720px) | Carries the hero action; the hero's own button hides on phones |
 | `Chat` | The WhatsApp conversation as bubbles; `marco="telefono"` draws it as a phone screen | Messages come from `Conversaciones.ts`; never invent Diego's lines |

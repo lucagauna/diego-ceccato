@@ -1,0 +1,24 @@
+---
+/**
+ * "Así de simple": how to ask for a quote, in three numbered steps, for visitors who have
+ * never sent a photo over WhatsApp. Numbered because they are a sequence.
+ */
+import { HORARIO } from "../data/contacto";
+---
+
+<div class="como">
+  <h3 class="como__titulo">Así de simple</h3>
+  <ol class="pasos">
+    <li><span class="pasos__num" aria-hidden="true">1</span><p><strong>Tocá el botón verde.</strong> Se abre WhatsApp con un mensaje ya escrito.</p></li>
+    <li><span class="pasos__num" aria-hidden="true">2</span><p><strong>Mandá una foto de lo que hay que pintar o arreglar.</strong> Tocá el clip 📎 y elegí la foto.</p></li>
+    <li><span class="pasos__num" aria-hidden="true">3</span><p><strong>Te digo cuánto sale.</strong> Atiendo {HORARIO.toLowerCase()}.</p></li>
+  </ol>
+</div>
+
+<style>
+  .como__titulo { margin: 0 0 14px; font-size: var(--t-3); }
+  .pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 60ch; }
+  .pasos li { display: flex; gap: 14px; align-items: flex-start; }
+  .pasos__num { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--naranja); color: var(--tinta-naranja); font-family: var(--fuente-titulo); font-weight: 700; font-size: var(--t-2); }
+  .pasos p { margin: 0; padding-top: 7px; }
+</style>
