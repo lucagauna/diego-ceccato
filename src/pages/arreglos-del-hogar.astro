@@ -10,7 +10,7 @@ import Chat from "../components/Chat.astro";
 import UltimoTrabajo from "../components/UltimoTrabajo.astro";
 import { chatArreglos } from "../components/Conversaciones";
 import { rubros } from "../data/servicios";
-import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
+import { DIAS, HORARIO, HORAS, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
 import { negocioHogar } from "../data/schema";
 import { ruta } from "../data/sitio";
 
@@ -44,7 +44,7 @@ const iconos: Record<string, string> = {
         <dl class="hechos">
           <div><dt>30 años</dt><dd>de oficio</dd></div>
           <div><dt>Trabajo solo</dt><dd>sin intermediarios</dd></div>
-          <div><dt>{HORARIO}</dt><dd>horario de atención</dd></div>
+          <div><dt>{HORAS[0].toUpperCase() + HORAS.slice(1)}</dt><dd>de {DIAS}</dd></div>
           <div><dt>Zona Norte</dt><dd>{zonas}</dd></div>
         </dl>
       </div>

@@ -12,7 +12,7 @@ import AntesDespues from "../components/AntesDespues.astro";
 import UltimoTrabajo from "../components/UltimoTrabajo.astro";
 import PorLugar from "../components/PorLugar.astro";
 import { chatPintura } from "../components/Conversaciones";
-import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
+import { DIAS, HORARIO, HORAS, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
 import { negocioHogar } from "../data/schema";
 import { pintura as servicios } from "../data/servicios";
 import { ruta } from "../data/sitio";
@@ -43,7 +43,7 @@ const preguntas = [
         <dl class="hechos">
           <div><dt>30 años</dt><dd>de oficio</dd></div>
           <div><dt>Trabajo solo</dt><dd>sin intermediarios</dd></div>
-          <div><dt>{HORARIO}</dt><dd>horario de atención</dd></div>
+          <div><dt>{HORAS[0].toUpperCase() + HORAS.slice(1)}</dt><dd>de {DIAS}</dd></div>
           <div><dt>Por WhatsApp</dt><dd>mandá una foto y te paso presupuesto</dd></div>
         </dl>
       </div>
@@ -63,18 +63,6 @@ const preguntas = [
             <p>{s.texto}</p>
           </div>
         ))}
-      </div>
-
-      <div class="proceso">
-        <figure>
-          <img src={ruta("/img/trabajos/fisura-el-talar.webp")} alt="Fisura abierta en la unión de pared y cielorraso, antes de reparar" width="1080" height="1350" loading="lazy" decoding="async" />
-          <figcaption>Fisura en el cielorraso, antes de reparar. El Talar.</figcaption>
-        </figure>
-        <figure>
-          <img src={ruta("/img/trabajos/enduido-el-talar.webp")} alt="Pared rasqueteada y enduida antes de pintar" width="1080" height="1350" loading="lazy" decoding="async" />
-          <figcaption>Enduido antes de pintar. El Talar.</figcaption>
-        </figure>
-        <p class="proceso__texto">Antes de pintar, reparo grietas y manchas de humedad para que la pintura dure. Es el trabajo que después no se ve.</p>
       </div>
     </div>
   </section>
@@ -116,6 +104,23 @@ const preguntas = [
           <img src={ruta("/img/trabajos/porton-villa-la-nata.webp")} alt="Portón doble de hierro pintado de negro" width="864" height="1080" loading="lazy" decoding="async" />
           <figcaption>Portón de hierro. Villa La Ñata.</figcaption>
         </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- The repair photos come after the finished results: first what it looks like, then the work behind it. -->
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="proceso">
+        <figure>
+          <img src={ruta("/img/trabajos/fisura-el-talar.webp")} alt="Fisura abierta en la unión de pared y cielorraso, antes de reparar" width="1080" height="1350" loading="lazy" decoding="async" />
+          <figcaption>Fisura en el cielorraso, antes de reparar. El Talar.</figcaption>
+        </figure>
+        <figure>
+          <img src={ruta("/img/trabajos/enduido-el-talar.webp")} alt="Pared rasqueteada y enduida antes de pintar" width="1080" height="1350" loading="lazy" decoding="async" />
+          <figcaption>Enduido antes de pintar. El Talar.</figcaption>
+        </figure>
+        <p class="proceso__texto">Antes de pintar, reparo grietas y manchas de humedad para que la pintura dure. Es el trabajo que después no se ve.</p>
       </div>
     </div>
   </section>

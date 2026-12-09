@@ -18,7 +18,8 @@ test("the steps come before the message builder and the quote button", () => {
   const cuerpo = html.split("<body")[1];
   const pasosEn = cuerpo.search(/class="pasos/);
   const armarEn = cuerpo.search(/data-armar[\s>"=]/);
-  const botonEn = cuerpo.search(/class="pedir/);
+  // The hero has its own quote button; the one that matters here is the button after the builder.
+  const botonEn = cuerpo.indexOf('class="pedir', armarEn);
   assert.ok(pasosEn !== -1 && pasosEn < armarEn && armarEn < botonEn, `order: steps ${pasosEn}, builder ${armarEn}, button ${botonEn}`);
 });
 

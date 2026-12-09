@@ -9,7 +9,10 @@ export const TELEFONO = {
   e164: "5491134883317",
 } as const;
 
-export const HORARIO = "Lunes a viernes de 8 a 17";
+/** The hours, split for places that show them as a short headline and a note. */
+export const HORAS = "de 8 a 17";
+export const DIAS = "lunes a viernes";
+export const HORARIO = `${DIAS[0].toUpperCase()}${DIAS.slice(1)} ${HORAS}`;
 
 /** Diego's Instagram profile, where he posts his jobs. */
 export const INSTAGRAM = "https://www.instagram.com/diegoceccato.pintura/";

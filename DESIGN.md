@@ -15,10 +15,12 @@ is his colour chart: one paint chip per page, and the colour is the paint.
 | 01 | `/pintura/` | `--azul`, latex blue | Látex azul |
 | 02 | `/arreglos-del-hogar/` | `--naranja`, the logo orange | Naranja |
 
-The home is the catalogue page: the name on the left, the chips on the right, and
-hovering a chip paints the whole page in that colour, so the visitor tries the
-colour on the wall before clicking. The header is a chip painted near-black; the
-footer is a cream chip with the colour squares.
+The home is written for visitors between 30 and 60: the first screen says what
+Diego does and where, with the quote button and a photo of a finished job (no
+hover tricks, which phones cannot do). The two services follow as colour cards,
+then the latest jobs with a link to his Google reviews, then how to ask for a
+quote. The header is a chip painted near-black; the footer is a cream chip with
+the colour squares.
 
 Three rules, borrowed from Refero style sheets and kept:
 
@@ -80,7 +82,7 @@ Rules:
 
 - On the repairs page, eyebrows use `--naranja-texto` because the logo orange on
   cream does not pass contrast for small text.
-- Filled surfaces are chips: the home chips, the header, the WhatsApp button.
+- Filled surfaces are chips: the service cards' swatches, the header, the WhatsApp button.
   Everything else sits on the wall.
 - Contrast: every text and surface pair passes AA (checked 2026-11-04).
 
@@ -104,14 +106,14 @@ Scale (base 18px, ratio ~1.25):
 --t-0 1rem      body, captions, chat bubbles
 --t-1 1.1875rem lead on phones, nav, kicker
 --t-2 1.4375rem h3, facts, lead on desktop
---t-3 1.8125rem chip names on the home
+--t-3 1.8125rem small section titles ("Así de simple")
 --t-4 2.3125rem h2
 --t-5 clamp(2.5rem, 6vw, 3.5rem)   service page h1, closing h2
 --t-6 clamp(3rem, 8vw, 4.75rem)    reserved for display
 ```
 
-The home name is the one size beyond the scale: `clamp(3.5rem, 10vw, 7rem)`,
-uppercase, line-height 0.9.
+The home name is the one size beyond the scale: `clamp(3rem, 8vw, 5.5rem)`,
+uppercase, line-height 0.92.
 
 Rules:
 
@@ -141,7 +143,7 @@ Rules:
 - Chat panels use a 12px radius and bubbles 14px with one 4px corner, the only
   place where the radius grows: they must read as messages, not cards.
 - Grids: `.dos` (two columns from 820px), `.galeria` (auto-fill 260px),
-  `.hechos` (2 columns), the home catalogue 1.1fr/1fr from 820px.
+  `.hechos` (2 columns), the home's first screen 1.15fr/1fr from 820px.
 - No shadows anywhere. Depth comes from surface colour and 1px rules.
 - Pill shapes and oversized rounded corners are out.
 
@@ -151,7 +153,7 @@ Rules:
 |---|---|---|
 | `muestrario/CabeceraPintada` | The header: near-black chip, the DC mark and the name, one link per page underlined in its colour, WhatsApp link on desktop | `seccion` marks the active page; the bar replaces the WhatsApp link on phones |
 | `muestrario/PieMuestra` | The footer: cream chip, colour squares with page links, WhatsApp, phone, Instagram, hours, legal line | Takes the page's `contacto` origin |
-| `Muestras.ts` | The chip data: href, colour class, code, name, text, tone | The single source for header, footer and home. Adding a page means adding a chip |
+| `Muestras.ts` | The chip data: href, colour class, code, name, text, tone | The single source for header and footer. Adding a page means adding a chip |
 | `BotonWhatsApp` | The only contact control. `lleno` for the main action, `texto` elsewhere | `origen` picks the pre-filled message; `detalle` adds the place or the job |
 | `PedirPresupuesto` | A page's quote button: "Pedir presupuesto por WhatsApp", a line on what tapping does, and a call line | The label lives only here; `llamar={false}` where the text beside it already gives the phone |
 | `ComoFunciona` | Home only: "Así de simple", asking for a quote in three numbered steps, including how to attach a photo | Replaces the home's quote paragraph and keeps its words; sits above `ArmarMensaje` |
@@ -170,8 +172,6 @@ Motion is reserved for actions and for the one reveal on each page.
 
 - Chat bubbles arrive one after the other on load: 350ms fade and 8px rise,
   600ms apart. This is the page's only entrance animation.
-- The home paints itself on hover: 450ms ease on background and colour; the
-  hovered chip slides 6px and its swatch scales 1.08.
 - Hover and active on links and buttons: 150ms ease on colour, background,
   border. Buttons sink 1px on `:active`.
 - Page changes cross-fade in 180ms through the CSS View Transitions API.
@@ -185,7 +185,7 @@ Desktop is designed first, then each pattern is re-decided for phones.
 
 | Breakpoint | What changes |
 |---|---|
-| ≥820px | Home catalogue and service heroes in two columns, `.dos` two columns |
+| ≥820px | Home first screen and service heroes in two columns, `.dos` two columns |
 | ≥720px | Footer in one row, header WhatsApp link visible, phone bar hidden |
 | <720px | Phone bar fixed at the bottom (`body.con-barra` pads 84px), hero WhatsApp button hidden, header wraps to two rows |
 | ≤600px | `h1` drops to `--t-5`, lead to `--t-1` |
@@ -195,7 +195,6 @@ Rules:
 - 16px side gutter on phones, never horizontal scroll.
 - The first screen on a phone must show the headline, the lead and the trust
   facts; the action is the fixed bar. The chat follows under them.
-- The home's hover painting needs a pointer; on phones the chips are plain links.
 
 ## 8. Accessibility and performance
 

@@ -1,18 +1,18 @@
 ---
 /**
- * Home: a paint catalogue page. The name on the left, one paint chip per page on
- * the right. Hovering a chip paints the whole page in that colour (CSS :has(),
- * no script), so the visitor tries the colour on the wall before clicking.
+ * Home, written for visitors between 30 and 60: the first screen says what Diego does and where,
+ * with the quote button and a photo of a finished job. Then the two services, the latest jobs with
+ * a link to his Google reviews, and how to ask for a quote.
  * Copy comes from Diego's form answers; nothing here is invented.
  */
 import Base from "../layouts/Base.astro";
-import { muestras } from "../components/Muestras";
 import ArmarMensaje from "../components/ArmarMensaje.astro";
 import ComoFunciona from "../components/ComoFunciona.astro";
+import ListaTrabajos from "../components/ListaTrabajos.astro";
 import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import PorLugar from "../components/PorLugar.astro";
-import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
-import { hayTrabajos } from "../data/publicados";
+import { HORARIO, PERFIL_GOOGLE, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
+import { hayTrabajos, trabajos } from "../data/publicados";
 import { personaDiego } from "../data/schema";
 import { ruta } from "../data/sitio";
 ---
@@ -23,27 +23,27 @@ import { ruta } from "../data/sitio";
   datos={personaDiego()}
   contacto="inicio"
 >
-  <section class="catalogo">
-    <div class="contenedor catalogo__grilla">
-      <div class="catalogo__texto">
-        <p class="catalogo__ceja">Carta de colores · Tigre y Zona Norte</p>
-        <h1>Diego Ceccato <span class="catalogo__oficio">Pintor en Tigre y Zona Norte</span></h1>
-        <p class="catalogo__sub">Pasá el mouse por un color para probarlo en la pared.</p>
-        <p class="catalogo__contacto"><a href={linkTelefono()}>{TELEFONO.visible}</a> · {HORARIO}</p>
+  <section class="portada hero">
+    <div class="contenedor portada__grilla">
+      <div>
+        <p class="portada__ceja">Pintura y arreglos · Tigre y Zona Norte</p>
+        <h1>Diego Ceccato <span class="portada__oficio">Pintor en Tigre y Zona Norte</span></h1>
+        <p class="portada__lead">Pinto y arreglo casas hace 30 años. Mandame una foto por WhatsApp y te paso presupuesto.</p>
+        <PedirPresupuesto origen="inicio" llamar={false} />
+        <p class="portada__contacto"><a href={linkTelefono()}>{TELEFONO.visible}</a> · {HORARIO}</p>
       </div>
 
-      <nav class="chips" aria-label="Páginas del sitio">
-        {muestras.map((m) => (
-          <a class={`chip chip--${m.clase}`} href={m.href}>
-            <span class="chip__color" aria-hidden="true"></span>
-            <span class="chip__cuerpo">
-              <span class="chip__codigo">{m.codigo} · {m.tono}</span>
-              <span class="chip__nombre">{m.nombre}</span>
-              <span class="chip__texto">{m.texto}</span>
-            </span>
-          </a>
-        ))}
-      </nav>
+      <figure class="portada__foto">
+        <img
+          src={ruta("/img/trabajos/living-tigre.webp")}
+          alt="Living comedor de un departamento recién pintado de blanco"
+          width="1080"
+          height="1350"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <figcaption>Departamento completo. Tigre.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -72,7 +72,30 @@ import { ruta } from "../data/sitio";
           <span class="servicio__ver">Ver arreglos</span>
         </a>
       </div>
+    </div>
+  </section>
 
+  {
+    hayTrabajos && (
+      <section class="recientes seccion">
+        <div class="contenedor">
+          <div class="recientes__cabeza">
+            <h2>Trabajos terminados</h2>
+            <a href={ruta("/trabajos/")}>Ver todos los trabajos</a>
+          </div>
+          <ListaTrabajos trabajos={trabajos.slice(0, 3)} nivel="h3" />
+          {PERFIL_GOOGLE && (
+            <p class="recientes__opiniones">
+              <a href={PERFIL_GOOGLE} target="_blank" rel="noopener">Ver opiniones de clientes en Google</a>
+            </p>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="seccion">
+    <div class="contenedor">
       <div class="presupuesto">
         <div>
           <ComoFunciona />
@@ -80,7 +103,6 @@ import { ruta } from "../data/sitio";
         </div>
         <div class="presupuesto__acciones">
           <PedirPresupuesto origen="inicio" />
-          {hayTrabajos && <a class="presupuesto__trabajos" href={ruta("/trabajos/")}>Mirá los trabajos terminados</a>}
         </div>
       </div>
 
@@ -90,57 +112,52 @@ import { ruta } from "../data/sitio";
 </Base>
 
 <style>
-  .catalogo {
-    min-height: calc(100svh - 64px);
-    display: grid;
-    align-items: center;
-    background: var(--pared);
-    color: var(--tinta);
-    transition: background-color 450ms ease, color 450ms ease;
-  }
+  .portada { padding-block: clamp(28px, 5vw, 64px) var(--seccion); }
 
-  /* The page tries the colour on. */
-  .catalogo:has(.chip--azul:hover) { background: var(--azul); color: #fff; }
-  .catalogo:has(.chip--naranja:hover) { background: var(--naranja); color: var(--tinta-naranja); }
-
-  .catalogo:has(.chip:hover) .catalogo__sub,
-  .catalogo:has(.chip:hover) .catalogo__contacto,
-  .catalogo:has(.chip:hover) .chip__texto,
-  .catalogo:has(.chip:hover) .chip__codigo { color: inherit; opacity: 0.85; }
-
-  .catalogo__grilla {
-    display: grid;
-    gap: 40px;
-    padding-block: clamp(32px, 6vw, 72px);
-  }
+  .portada__grilla { display: grid; gap: 32px; align-items: center; }
 
   @media (min-width: 820px) {
-    .catalogo__grilla { grid-template-columns: 1.1fr 1fr; align-items: center; }
+    .portada__grilla { grid-template-columns: 1.15fr 1fr; gap: 56px; }
   }
 
-  .catalogo__ceja {
+  .portada__ceja {
     margin: 0 0 12px;
     font-size: var(--t-0);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    opacity: 0.8;
+    color: var(--tinta-suave);
   }
 
-  .catalogo h1 {
-    font-size: clamp(3.5rem, 10vw, 7rem);
-    line-height: 0.9;
+  .portada h1 {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    line-height: 0.92;
     text-transform: uppercase;
-    margin: 0 0 16px;
+    margin: 0 0 18px;
   }
 
-  .catalogo__oficio {
+  .portada__oficio {
     display: block;
     margin: 12px 0 0;
-    font-size: var(--t-1);
-    line-height: 1.3;
+    font-size: var(--t-2);
+    line-height: 1.2;
     text-transform: none;
   }
+
+  .portada__lead { font-size: var(--t-1); max-width: 38ch; margin: 0 0 24px; }
+  .portada__contacto { margin: 20px 0 0; color: var(--tinta-suave); }
+  .portada__contacto a { font-weight: 600; color: var(--tinta); }
+
+  .portada__foto { margin: 0; }
+  /* 4:5 on desktop; a shorter crop on phones so the photo does not push everything down. */
+  .portada__foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio); }
+  @media (min-width: 820px) { .portada__foto img { aspect-ratio: 4 / 5; } }
+  .portada__foto figcaption { margin-top: 8px; font-size: var(--t-0); color: var(--tinta-suave); }
+
+  .recientes__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
+  .recientes__cabeza h2 { margin: 0; }
+  .recientes__cabeza a, .recientes__opiniones a { font-weight: 600; }
+  .recientes__opiniones { margin: 20px 0 0; }
 
   .oficio__cabeza {
     max-width: var(--medida);
@@ -150,7 +167,7 @@ import { ruta } from "../data/sitio";
   .oficio__cabeza h2 { margin: 0 0 12px; }
   .oficio__cabeza p { margin: 0; font-size: var(--t-1); color: var(--tinta-suave); }
 
-  /* Two big paint chips: same colours as the hero chips, so each service keeps its swatch. */
+  /* Two big paint chips: each service keeps its colour from the header and footer. */
   .servicios {
     display: grid;
     gap: 16px;
@@ -226,50 +243,4 @@ import { ruta } from "../data/sitio";
     gap: 12px 20px;
   }
 
-  .presupuesto__trabajos { font-weight: 600; }
-
-  .catalogo__sub { font-size: var(--t-1); max-width: 36ch; margin: 0 0 20px; color: var(--tinta-suave); transition: color 450ms ease; }
-  .catalogo__contacto { margin: 0; color: var(--tinta-suave); transition: color 450ms ease; }
-  .catalogo__contacto a { font-weight: 600; color: inherit; }
-
-  .chips {
-    display: grid;
-    gap: 12px;
-  }
-
-  .chip {
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: 16px;
-    align-items: center;
-    padding: 12px;
-    border: 1px solid currentColor;
-    border-radius: var(--radio);
-    color: inherit;
-    text-decoration: none;
-    transition: transform 200ms ease, border-color 450ms ease;
-  }
-
-  .chip:hover { transform: translateX(6px); }
-
-  .chip__color {
-    display: block;
-    aspect-ratio: 1;
-    border-radius: 3px;
-    transition: transform 200ms ease;
-  }
-
-  .chip:hover .chip__color { transform: scale(1.08); }
-
-  .chip--azul .chip__color { background: var(--azul); }
-  .chip--naranja .chip__color { background: var(--naranja); }
-
-  /* On a painted page the chip of that colour needs an edge to stay visible. */
-  .catalogo:has(.chip--azul:hover) .chip--azul .chip__color,
-  .catalogo:has(.chip--naranja:hover) .chip--naranja .chip__color { box-shadow: inset 0 0 0 2px currentColor; }
-
-  .chip__cuerpo { display: grid; gap: 2px; }
-  .chip__codigo { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tinta-suave); transition: color 450ms ease; }
-  .chip__nombre { font-family: var(--fuente-titulo); font-weight: 700; font-size: var(--t-3); line-height: 1; text-transform: uppercase; }
-  .chip__texto { font-size: var(--t-0); color: var(--tinta-suave); transition: color 450ms ease; }
 </style>
