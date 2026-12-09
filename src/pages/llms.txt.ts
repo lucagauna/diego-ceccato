@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
-import { HORARIO, INSTAGRAM, TELEFONO, ZONAS } from "../data/contacto";
+import { HORARIO, INSTAGRAM, TELEFONO } from "../data/contacto";
+import { PARTIDOS_POR_ZONA } from "../data/lugares";
 import { hayTrabajos, paginasLugar } from "../data/publicados";
 import { urlAbsoluta } from "../data/sitio";
 
@@ -15,7 +16,7 @@ export const GET: APIRoute = () => {
 
 - [Pintura](${urlAbsoluta("/pintura/")}): interiores, exteriores y frentes, rejas, portones y aberturas de hierro y madera. Repara grietas y humedad antes de pintar.
 - [Arreglos del hogar](${urlAbsoluta("/arreglos-del-hogar/")}): plomería, carpintería, herrería, puertas y cerraduras, colocaciones, quinchos y parrillas.
-${trabajos}${lugares}- Zonas: ${ZONAS.join(", ")}.
+${trabajos}${lugares}- Zonas: Zona Norte del Gran Buenos Aires (${PARTIDOS_POR_ZONA["Zona Norte"].join(", ")}).
 - Presupuesto: mandar una foto por WhatsApp. No publica precios.
 
 ## Datos de contacto

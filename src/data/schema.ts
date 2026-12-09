@@ -5,6 +5,7 @@
 import { NOMBRE, PERFILES, TELEFONO } from "./contacto";
 import { PARTIDOS_POR_ZONA } from "./lugares";
 import { urlAbsoluta } from "./sitio";
+import type { Foto, Trabajo } from "./trabajos";
 
 const SITIO = urlAbsoluta("/").replace(/\/$/, "");
 
@@ -74,6 +75,34 @@ export function personaDiego() {
       addressLocality: "Tigre",
       addressRegion: "Buenos Aires",
       addressCountry: "AR",
+    },
+  };
+}
+
+/**
+ * One published job as an Article: what was done, when, where, its photos, and who did it.
+ * Links to Diego and his business by @id, so search engines tie every job to them.
+ */
+export function trabajoPublicado(trabajo: Trabajo<Foto>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: trabajo.titulo,
+    description: trabajo.texto,
+    datePublished: trabajo.fecha,
+    mainEntityOfPage: urlAbsoluta(`/trabajos/${trabajo.slug}/`),
+    image: trabajo.fotos.map((foto) => urlAbsoluta(`/img/publicados/${foto.archivo}`)),
+    author: { "@id": `${SITIO}/#diego` },
+    publisher: { "@id": `${SITIO}/#hogar` },
+    contentLocation: {
+      "@type": "Place",
+      name: trabajo.barrio,
+      address: {
+        "@type": "PostalAddress",
+        ...(trabajo.localidad ? { addressLocality: trabajo.localidad } : {}),
+        ...(trabajo.partido ? { addressRegion: trabajo.partido } : {}),
+        addressCountry: "AR",
+      },
     },
   };
 }

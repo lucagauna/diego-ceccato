@@ -5,7 +5,7 @@
  * Built from the database at build time; the photos are files of the site.
  */
 import FotoTrabajo from "../../components/FotoTrabajo.astro";
-import { migas } from "../../data/schema";
+import { migas, trabajoPublicado } from "../../data/schema";
 import Base from "../../layouts/Base.astro";
 import PedirPresupuesto from "../../components/PedirPresupuesto.astro";
 import VisorFotos from "../../components/VisorFotos.astro";
@@ -33,10 +33,13 @@ const imagen = { ruta: `/img/publicados/${archivoCompartir(trabajo.slug)}` as co
   contacto="trabajos"
   detalleContacto={{ trabajo: trabajo.titulo }}
   imagen={imagen}
-  datos={migas([
-    { nombre: "Trabajos", ruta: "/trabajos/" },
-    { nombre: trabajo.titulo, ruta: `/trabajos/${trabajo.slug}/` },
-  ])}
+  datos={[
+    trabajoPublicado(trabajo),
+    migas([
+      { nombre: "Trabajos", ruta: "/trabajos/" },
+      { nombre: trabajo.titulo, ruta: `/trabajos/${trabajo.slug}/` },
+    ]),
+  ]}
 >
   <article class="seccion">
     <div class="contenedor obra">

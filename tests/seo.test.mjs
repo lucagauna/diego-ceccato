@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { RAIZ as SITIO, PREVIEW, leer } from "./entorno.mjs";
 
 const paginas = ["", "pintura/", "arreglos-del-hogar/"];
@@ -58,11 +59,42 @@ for (const ruta of ["pintura/", "arreglos-del-hogar/"]) {
   });
 }
 
-test("home: Person JSON-LD for Diego", async () => {
+test("home: Person JSON-LD for Diego and the HousePainter business he founded", async () => {
   const datos = jsonLd(await leer("index.html"));
-  assert.equal(datos.length, 1);
-  assert.equal(datos[0]["@type"], "Person");
-  assert.equal(datos[0].name, "Diego Ceccato");
+  assert.equal(datos.length, 2);
+  const [persona, negocio] = datos;
+  assert.equal(persona["@type"], "Person");
+  assert.equal(persona.name, "Diego Ceccato");
+  assert.equal(negocio["@type"], "HousePainter");
+  assert.equal(negocio.telephone, "+5491134883317");
+  assert.deepEqual(negocio.founder, { "@id": persona["@id"] });
+  assert.ok(!("streetAddress" in negocio.address), "home address must never be published");
+});
+
+test("every job page describes the job as an Article: title, date, photos, place and who did it", async () => {
+  const { trabajos } = JSON.parse(await readFile(new URL("../src/data/trabajos.generado.json", import.meta.url), "utf8"));
+  for (const trabajo of trabajos) {
+    const articulo = jsonLd(await leer(`trabajos/${trabajo.slug}/`)).find((dato) => dato["@type"] === "Article");
+    assert.ok(articulo, `trabajos/${trabajo.slug}/ has no Article JSON-LD`);
+    assert.equal(articulo.headline, trabajo.titulo);
+    assert.equal(articulo.datePublished, trabajo.fecha);
+    assert.equal(articulo.mainEntityOfPage, `${SITIO}/trabajos/${trabajo.slug}/`);
+    assert.deepEqual(articulo.image, trabajo.fotos.map((foto) => `${SITIO}/img/publicados/${foto.archivo}`));
+    assert.deepEqual(articulo.author, { "@id": `${SITIO}/#diego` });
+    assert.deepEqual(articulo.publisher, { "@id": `${SITIO}/#hogar` });
+    const lugar = articulo.contentLocation;
+    assert.equal(lugar["@type"], "Place");
+    assert.equal(lugar.name, trabajo.barrio);
+    if (trabajo.partido) assert.equal(lugar.address.addressRegion, trabajo.partido);
+    if (trabajo.localidad) assert.equal(lugar.address.addressLocality, trabajo.localidad);
+    assert.equal(lugar.address.addressCountry, "AR");
+  }
+});
+
+test("llms.txt lists the same Zona Norte partidos as the business JSON-LD", async () => {
+  const zonas = (await leer("llms.txt")).match(/^- Zonas: (.*)\.$/m)?.[1] ?? "";
+  const servidos = jsonLd(await leer("pintura/index.html"))[0].areaServed.map((lugar) => lugar.name);
+  assert.deepEqual(zonas.replace(/^Zona Norte del Gran Buenos Aires \((.*)\)$/, "$1").split(", "), servidos);
 });
 
 test("home: the h1 names Diego, the trade and the zone, and the page has text of its own", async () => {

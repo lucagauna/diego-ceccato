@@ -14,14 +14,14 @@ import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import ZonasDondeTrabajo from "../components/ZonasDondeTrabajo.astro";
 import { HORARIO, PERFIL_GOOGLE, listarZonas } from "../data/contacto";
 import { hayTrabajos, trabajos } from "../data/publicados";
-import { personaDiego } from "../data/schema";
+import { negocioHogar, personaDiego } from "../data/schema";
 import { ruta } from "../data/sitio";
 ---
 
 <Base
   titulo="Diego Ceccato · Pintor en Tigre y Zona Norte"
   descripcion="Pintura y arreglos para tu casa en Tigre y Zona Norte. 30 años de oficio. Presupuesto por WhatsApp."
-  datos={personaDiego()}
+  datos={[personaDiego(), negocioHogar()]}
   contacto="inicio"
 >
   <section class="portada hero">
