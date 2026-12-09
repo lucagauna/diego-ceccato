@@ -1,0 +1,33 @@
+---
+/**
+ * A photo of one of Diego's jobs: its AVIF copy for the browsers that read it, the JPG for the rest.
+ * The <picture> box is display: contents (global.css), so layouts and the photo viewer only see the <img>.
+ */
+import { archivoAvif, type Foto } from "../data/trabajos";
+import { ruta } from "../data/sitio";
+
+interface Props {
+  foto: Foto;
+  alt: string;
+  loading?: "eager" | "lazy";
+  /** The largest photo seen on opening the page: fetched before everything else. */
+  prioridad?: boolean;
+  /** Width and height to draw at, when not the photo's own (the viewer's thumbnails). */
+  medidas?: { ancho: number; alto: number };
+}
+
+const { foto, alt, loading = "lazy", prioridad = false, medidas = foto } = Astro.props;
+---
+
+<picture>
+  <source type="image/avif" srcset={ruta(`/img/publicados/${archivoAvif(foto.archivo)}`)} />
+  <img
+    src={ruta(`/img/publicados/${foto.archivo}`)}
+    alt={alt}
+    width={medidas.ancho}
+    height={medidas.alto}
+    loading={loading}
+    fetchpriority={prioridad ? "high" : undefined}
+    decoding="async"
+  />
+</picture>

@@ -4,6 +4,7 @@
  * Tapping a photo opens it full screen (VisorFotos); without JavaScript it opens the photo file.
  * Built from the database at build time; the photos are files of the site.
  */
+import FotoTrabajo from "../../components/FotoTrabajo.astro";
 import { migas } from "../../data/schema";
 import Base from "../../layouts/Base.astro";
 import BotonWhatsApp from "../../components/BotonWhatsApp.astro";
@@ -55,13 +56,11 @@ const imagen = { ruta: `/img/publicados/${archivoCompartir(trabajo.slug)}` as co
         {
           trabajo.fotos.map((foto, i) => (
             <a class="obra__ampliar" href={ruta(`/img/publicados/${foto.archivo}`)} data-ampliar={i}>
-              <img
-                src={ruta(`/img/publicados/${foto.archivo}`)}
+              <FotoTrabajo
+                foto={foto}
                 alt={`${trabajo.titulo}, foto ${i + 1} de ${trabajo.fotos.length}`}
-                width={foto.ancho}
-                height={foto.alto}
                 loading={i === 0 ? "eager" : "lazy"}
-                decoding="async"
+                prioridad={i === 0}
               />
             </a>
           ))
@@ -109,7 +108,7 @@ const imagen = { ruta: `/img/publicados/${archivoCompartir(trabajo.slug)}` as co
     cursor: zoom-in;
   }
 
-  .obra__fotos img {
+  .obra__fotos :global(img) {
     display: block;
     width: 100%;
     height: auto;

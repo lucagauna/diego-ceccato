@@ -3,6 +3,7 @@
  * A grid of jobs: the cover, the title and the date of each, linking to its page.
  * Used by the list of every job and by each localidad's page.
  */
+import FotoTrabajo from "./FotoTrabajo.astro";
 import { ruta } from "../data/sitio";
 import type { Foto, Trabajo } from "../data/trabajos";
 
@@ -20,14 +21,7 @@ const { trabajos, nivel: Titulo = "h2" } = Astro.props;
     trabajos.map((trabajo, i) => (
       <li>
         <a class="obra" href={ruta(`/trabajos/${trabajo.slug}/`)}>
-          <img
-            src={ruta(`/img/publicados/${trabajo.fotos[0].archivo}`)}
-            alt=""
-            width={trabajo.fotos[0].ancho}
-            height={trabajo.fotos[0].alto}
-            loading={i < 3 ? "eager" : "lazy"}
-            decoding="async"
-          />
+          <FotoTrabajo foto={trabajo.fotos[0]} alt="" loading={i < 3 ? "eager" : "lazy"} />
           <Titulo>{trabajo.titulo}</Titulo>
           <p>
             {trabajo.fechaLarga}
@@ -57,7 +51,7 @@ const { trabajos, nivel: Titulo = "h2" } = Astro.props;
     text-decoration: none;
   }
 
-  .obra img {
+  .obra :global(img) {
     display: block;
     width: 100%;
     height: auto;

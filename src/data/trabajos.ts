@@ -77,6 +77,11 @@ export interface Trabajo<F = FotoPendiente> {
 }
 
 /** A photo as the pages use it. */
+/** The lighter AVIF copy of a job photo, next to its JPG. */
+export function archivoAvif(archivo: string): string {
+  return archivo.replace(/\.jpg$/, ".avif");
+}
+
 export interface Foto {
   archivo: string;
   ancho: number;

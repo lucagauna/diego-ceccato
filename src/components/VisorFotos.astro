@@ -11,6 +11,7 @@
  * The site ships no client JavaScript except JSON-LD, the before/after control and this viewer
  * (DESIGN.md §8). Keep the script small and inline.
  */
+import FotoTrabajo from "./FotoTrabajo.astro";
 import type { Foto } from "../data/trabajos";
 import { ruta } from "../data/sitio";
 
@@ -20,7 +21,6 @@ interface Props {
 }
 
 const { titulo, fotos } = Astro.props;
-const src = (foto: Foto) => ruta(`/img/publicados/${foto.archivo}`);
 const varias = fotos.length > 1;
 ---
 
@@ -31,7 +31,7 @@ const varias = fotos.length > 1;
     <button type="button" class="visor__cerrar" data-cerrar aria-label="Cerrar">✕</button>
   </div>
   <div class="visor__pista" data-pista>
-    {fotos.map((foto, i) => <img src={src(foto)} alt={`Foto ${i + 1} de ${fotos.length}`} width={foto.ancho} height={foto.alto} loading="lazy" decoding="async" />)}
+    {fotos.map((foto, i) => <FotoTrabajo foto={foto} alt={`Foto ${i + 1} de ${fotos.length}`} />)}
   </div>
   {
     varias && (
@@ -41,7 +41,7 @@ const varias = fotos.length > 1;
         <div class="visor__minis">
           {fotos.map((foto, i) => (
             <button type="button" data-ir={i} aria-label={`Ver foto ${i + 1}`}>
-              <img src={src(foto)} alt="" width="56" height="70" loading="lazy" decoding="async" />
+              <FotoTrabajo foto={foto} alt="" medidas={{ ancho: 56, alto: 70 }} />
             </button>
           ))}
         </div>
@@ -161,7 +161,7 @@ const varias = fotos.length > 1;
     scrollbar-width: none;
   }
 
-  .visor__pista img {
+  .visor__pista :global(img) {
     flex: 0 0 100%;
     width: 100%;
     height: 100%;
@@ -211,7 +211,7 @@ const varias = fotos.length > 1;
     opacity: 1;
   }
 
-  .visor__minis img {
+  .visor__minis :global(img) {
     display: block;
     width: 56px;
     height: 70px;

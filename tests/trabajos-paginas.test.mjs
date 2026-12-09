@@ -35,6 +35,38 @@ test("every published job has its own page, linked from the list, with its photo
   }
 });
 
+test("every job photo has a lighter AVIF copy, served first with the JPG as fallback, and the first one loads with priority", async () => {
+  for (const trabajo of trabajos) {
+    const ruta = `trabajos/${trabajo.slug}/`;
+    const html = await leer(ruta);
+    trabajo.fotos.forEach((foto, i) => {
+      const avif = foto.archivo.replace(/\.jpg$/, ".avif");
+      const cuadro = html.match(new RegExp(`<picture[^>]*>\s*<source[^>]*>\s*<img[^>]*src="${BASE}img/publicados/${foto.archivo}"[^>]*>`))?.[0] ?? "";
+      assert.match(cuadro, new RegExp(`<source[^>]*type="image/avif"[^>]*srcset="${BASE}img/publicados/${avif}"|<source[^>]*srcset="${BASE}img/publicados/${avif}"[^>]*type="image/avif"`), `${ruta} photo ${i + 1} has no AVIF`);
+      if (i === 0) assert.match(cuadro, /fetchpriority="high"/, `${ruta} first photo does not load with priority`);
+      else assert.doesNotMatch(cuadro, /fetchpriority="high"/);
+    });
+    for (const foto of trabajo.fotos) {
+      const avif = await readFile(new URL(`../dist/img/publicados/${foto.archivo.replace(/\.jpg$/, ".avif")}`, import.meta.url));
+      const jpg = await readFile(new URL(`../dist/img/publicados/${foto.archivo}`, import.meta.url));
+      assert.ok(avif.length < jpg.length * 0.7, `${foto.archivo}: the AVIF (${avif.length} bytes) is not much lighter than the JPG (${jpg.length})`);
+    }
+  }
+});
+
+test("the job photos keep their crops and sizes: the rules that style them reach the <img> inside FotoTrabajo", async () => {
+  // Astro scopes a component's CSS to its own elements; a rule written as ".obra img" in a parent stops
+  // matching once the <img> is drawn by FotoTrabajo, and the 4:5 crop of the lists silently disappears.
+  const { readdir } = await import("node:fs/promises");
+  const carpeta = new URL("../dist/_astro/", import.meta.url);
+  const hojas = await Promise.all((await readdir(carpeta)).filter((f) => f.endsWith(".css")).map((f) => readFile(new URL(f, carpeta), "utf8")));
+  const paginas = await Promise.all(["trabajos/", `trabajos/${trabajos[0]?.slug}/`, "pintura/"].map((r) => leer(r)));
+  const css = [...hojas, ...paginas.flatMap((html) => [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]))].join("\n");
+  for (const clase of ["obra", "obra__fotos", "ultimo__foto", "ultimo__minis", "visor__pista", "visor__minis"]) {
+    assert.match(css, new RegExp(`\\.${clase}(\\[data-astro-cid-[\\w-]+\\])? img[,{]`), `no rule styles every img inside .${clase}`);
+  }
+});
+
 test("a shared link to a job previews its first photo, cut wide and light enough for WhatsApp", async () => {
   for (const trabajo of trabajos) {
     const html = await leer(`trabajos/${trabajo.slug}/`);

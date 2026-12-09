@@ -4,6 +4,7 @@
  * his text and a few more photos. The next two follow as links. Nothing is rendered when the
  * trade has no job yet. Built into the HTML at build time: no JavaScript.
  */
+import FotoTrabajo from "./FotoTrabajo.astro";
 import { trabajosDe } from "../data/publicados";
 import { ruta } from "../data/sitio";
 
@@ -17,7 +18,6 @@ const otros = siguientes.slice(0, 2);
 
 const LARGO_EXTRACTO = 220;
 const extracto = (texto: string) => (texto.length > LARGO_EXTRACTO ? `${texto.slice(0, LARGO_EXTRACTO).trimEnd()}…` : texto);
-const foto = (archivo: string) => ruta(`/img/publicados/${archivo}`);
 ---
 
 {
@@ -26,7 +26,7 @@ const foto = (archivo: string) => ruta(`/img/publicados/${archivo}`);
       <div class="contenedor">
         <div class="ultimo__grilla">
           <a class="ultimo__foto" href={ruta(`/trabajos/${ultimo.slug}/`)}>
-            <img src={foto(ultimo.fotos[0].archivo)} alt={ultimo.titulo} width={ultimo.fotos[0].ancho} height={ultimo.fotos[0].alto} loading="lazy" decoding="async" />
+            <FotoTrabajo foto={ultimo.fotos[0]} alt={ultimo.titulo} />
           </a>
           <div>
             <p class="ultimo__ceja">Último trabajo · {ultimo.fechaLarga}</p>
@@ -36,7 +36,7 @@ const foto = (archivo: string) => ruta(`/img/publicados/${archivo}`);
               <ul class="ultimo__minis">
                 {ultimo.fotos.slice(1, 5).map((f, i) => (
                   <li>
-                    <img src={foto(f.archivo)} alt={`${ultimo.titulo}, foto ${i + 2}`} width={f.ancho} height={f.alto} loading="lazy" decoding="async" />
+                    <FotoTrabajo foto={f} alt={`${ultimo.titulo}, foto ${i + 2}`} />
                   </li>
                 ))}
               </ul>
@@ -90,7 +90,7 @@ const foto = (archivo: string) => ruta(`/img/publicados/${archivo}`);
     }
   }
 
-  .ultimo__foto img {
+  .ultimo__foto :global(img) {
     display: block;
     width: 100%;
     height: auto;
@@ -129,7 +129,7 @@ const foto = (archivo: string) => ruta(`/img/publicados/${archivo}`);
     list-style: none;
   }
 
-  .ultimo__minis img {
+  .ultimo__minis :global(img) {
     display: block;
     width: 64px;
     height: 80px;

@@ -314,3 +314,8 @@ a {
   display: grid;
   gap: 12px;
 }
+
+/* A job photo's AVIF/JPG wrapper takes no box of its own: grids, flex tracks and sizes apply to the <img>. */
+picture {
+  display: contents;
+}
