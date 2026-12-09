@@ -334,7 +334,7 @@ function pintarCierre(ctx: CanvasRenderingContext2D, placa: Extract<Placa, { tip
   const piezas: { bloque: Bloque; antes: number }[] = [
     { bloque: componer(ctx, marca.nombre.toUpperCase(), estilo(TITULO, 700, 44, TIZA), ancho), antes: 18 },
     { bloque: componer(ctx, placa.titulo, estilo(TITULO, 700, 104, TIZA, 3), ancho), antes: 56 },
-    { bloque: componer(ctx, "Escribime por WhatsApp", estilo(TITULO, 700, 60, WA_TIZA), ancho), antes: 44 },
+    { bloque: componer(ctx, "Mandame una foto al", estilo(TITULO, 700, 60, WA_TIZA), ancho), antes: 44 },
     { bloque: componer(ctx, marca.telefono, estilo(TITULO, 700, 128, TIZA), ancho), antes: 4 },
     { bloque: componer(ctx, marca.horario, estilo(TEXTO, 600, 32, TIZA_SUAVE), ancho), antes: 26 },
     { bloque: componer(ctx, marca.zonas, estilo(TEXTO, 400, 28, TIZA_SUAVE, 3), ancho), antes: 14 },

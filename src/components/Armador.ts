@@ -53,7 +53,7 @@ const nueva = (tipo: Tipo): Placa => {
   if (tipo === "foto") return { tipo, titulo: "", texto: "" };
   if (tipo === "antes-despues") return { tipo, disposicion: "lado" };
   if (tipo === "texto") return { tipo, etiqueta: "", titulo: "", texto: "", fondo: "negro" };
-  return { tipo, titulo: "Pedí presupuesto" };
+  return { tipo, titulo: "Pedir presupuesto por WhatsApp" };
 };
 
 /** Decode a photo and keep a copy no larger than the tool needs. The copy also bakes in the camera's rotation. */
