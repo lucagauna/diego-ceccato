@@ -15,6 +15,16 @@ import { negocioHogar } from "../data/schema";
 import { ruta } from "../data/sitio";
 
 const zonas = listarZonas("y");
+
+/** Decorative line icon per trade, drawn on a 48x48 grid; the trade name carries the meaning. */
+const iconos: Record<string, string> = {
+  "Plomería": "M6 14h18v8H6zM24 16h8a8 8 0 0 1 8 8v4M36 28h8v6h-8zM40 38v4",
+  "Carpintería": "M8 34 30 12l6 6-22 22H8zM26 16l6 6M38 6l4 4-4 4-4-4z",
+  "Herrería": "M10 40V14M20 40V10M30 40V10M40 40V14M6 18h38M6 34h38M10 14v-4M40 14v-4",
+  "Puertas, ventanas y cerraduras": "M12 42V6h22v36M8 42h32M23 17a3 3 0 1 1 0 6 3 3 0 1 1 0-6M23 23v5",
+  "Colocaciones": "M6 6h16v16H6zM26 6h16v16H26zM6 26h16v16H6zM26 26h16v16H26z",
+  "Quinchos y parrillas": "M4 20 24 6l20 14M10 20v22M38 20v22M16 34h16M18 34l-2 8M30 34l2 8M20 28c0-3 4-3 4-6M26 28c0-3 4-3 4-6",
+};
 ---
 
 <Base
@@ -45,12 +55,17 @@ const zonas = listarZonas("y");
   <section class="seccion">
     <div class="contenedor">
       <p class="ceja">Lo que hago</p>
-      <h2>Seis rubros. Mandame una foto y te digo si lo hago y cuánto sale.</h2>
+      <h2>¿Se rompió algo en casa? Mandame una foto por WhatsApp y te digo cuánto sale.</h2>
       <div class="tarjetas">
         {rubros.map((r, i) => (
           <div class="tarjeta">
-            <span class="tarjeta__num">0{i + 1}</span>
-            <h3>{r}</h3>
+            <span class="tarjeta__icono">
+              <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d={iconos[r]} /></svg>
+            </span>
+            <div>
+              <span class="tarjeta__num">0{i + 1}</span>
+              <h3>{r}</h3>
+            </div>
           </div>
         ))}
       </div>
@@ -94,11 +109,16 @@ const zonas = listarZonas("y");
 
   h2 { max-width: 24ch; }
 
-  .tarjetas { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); margin-bottom: 16px; }
-  @media (min-width: 720px) { .tarjetas { grid-template-columns: repeat(3, 1fr); } }
-  .tarjeta { padding: 18px; border-radius: var(--radio); background: var(--naranja); color: var(--tinta-naranja); display: grid; gap: 4px; align-content: end; aspect-ratio: 4 / 3; }
-  .tarjeta__num { font-weight: 600; opacity: 0.7; }
-  .tarjeta h3 { margin: 0; font-size: var(--t-2); text-transform: uppercase; line-height: 1; }
+  .tarjetas { display: grid; gap: 12px; margin-bottom: 16px; }
+  @media (min-width: 560px) { .tarjetas { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 820px) { .tarjetas { grid-template-columns: repeat(3, 1fr); } }
+  /* White plate with a hazard-tape strip on top: high contrast text, the icon carries the orange. */
+  .tarjeta { position: relative; display: flex; gap: 16px; align-items: center; padding: 26px 18px 18px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--pared); overflow: hidden; }
+  .tarjeta::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background: repeating-linear-gradient(-45deg, var(--naranja) 0 10px, var(--tinta-naranja) 10px 20px); }
+  .tarjeta__icono { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--naranja); color: var(--tinta-naranja); }
+  .tarjeta__icono svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tarjeta__num { display: block; margin-bottom: 4px; font-weight: 600; color: var(--naranja-texto); }
+  .tarjeta h3 { margin: 0; font-size: var(--t-2); text-transform: uppercase; line-height: 1.05; }
 
   .puente { display: block; background: var(--azul); color: #fff; text-decoration: none; padding-block: clamp(28px, 5vw, 48px); transition: filter 150ms ease; }
   .puente:hover { filter: brightness(1.08); }
