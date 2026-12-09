@@ -1,0 +1,31 @@
+---
+/**
+ * The page's quote button: always the same label, a line saying what tapping it does,
+ * and a phone call for people who do not use WhatsApp. The label lives here so every page says the same.
+ */
+import BotonWhatsApp from "./BotonWhatsApp.astro";
+import { TELEFONO, linkTelefono, type Detalle, type Origen } from "../data/contacto";
+
+interface Props {
+  origen: Origen;
+  detalle?: Detalle;
+  /** Leave the call line out where the text beside the button already gives the phone. */
+  llamar?: boolean;
+  class?: string;
+}
+
+const { origen, detalle, llamar = true, class: extra = "" } = Astro.props;
+---
+
+<div class:list={["pedir", extra]}>
+  <BotonWhatsApp origen={origen} detalle={detalle}>Pedir presupuesto por WhatsApp</BotonWhatsApp>
+  <p class="pedir__nota">Se abre WhatsApp con el mensaje listo.</p>
+  {llamar && <p class="pedir__nota">¿No usás WhatsApp? Llamá al <a href={linkTelefono()}>{TELEFONO.visible}</a></p>}
+</div>
+
+<style>
+  .pedir { display: grid; gap: 6px; justify-items: start; }
+  .pedir :global(.wa) { margin-bottom: 4px; }
+  .pedir__nota { margin: 0; font-size: var(--t-0); color: inherit; }
+  .pedir__nota a { color: inherit; font-weight: 600; white-space: nowrap; }
+</style>

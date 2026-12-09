@@ -6,7 +6,7 @@
  * chat's last line. Every sentence comes from Diego's form answers.
  */
 import Base from "../layouts/Base.astro";
-import BotonWhatsApp from "../components/BotonWhatsApp.astro";
+import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import Chat from "../components/Chat.astro";
 import AntesDespues from "../components/AntesDespues.astro";
 import UltimoTrabajo from "../components/UltimoTrabajo.astro";
@@ -39,7 +39,7 @@ const preguntas = [
         <p class="ceja">01 · Látex azul</p>
         <h1>Pintura de casas en Tigre y Zona Norte</h1>
         <p class="hero__lead">Así de simple es pedir presupuesto. 30 años de oficio, trabajo solo: el que presupuesta hace el trabajo.</p>
-        <BotonWhatsApp origen="pintura">Empezar el chat</BotonWhatsApp>
+        <PedirPresupuesto origen="pintura" />
         <dl class="hechos">
           <div><dt>30 años</dt><dd>de oficio</dd></div>
           <div><dt>Trabajo solo</dt><dd>sin intermediarios</dd></div>
@@ -147,7 +147,7 @@ const preguntas = [
         <p>Mandame una foto por WhatsApp y te paso presupuesto. O llamá al <a href={linkTelefono()}>{TELEFONO.visible}</a>, {HORARIO.toLowerCase()}.</p>
       </div>
       <div class="cierre__accion">
-        <BotonWhatsApp origen="pintura">Mandar la foto</BotonWhatsApp>
+        <PedirPresupuesto origen="pintura" llamar={false} />
         <p class="suave">Arreglos del hogar también: plomería, carpintería, herrería. <a href={ruta("/arreglos-del-hogar/")}>Ver arreglos</a>.</p>
       </div>
     </div>

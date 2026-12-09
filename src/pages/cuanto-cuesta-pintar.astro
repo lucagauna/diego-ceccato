@@ -5,7 +5,7 @@
  * and sends the visitor to ask for a quote with a photo, as Diego works.
  */
 import Base from "../layouts/Base.astro";
-import BotonWhatsApp from "../components/BotonWhatsApp.astro";
+import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import PorLugar from "../components/PorLugar.astro";
 import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
 import { migas } from "../data/schema";
@@ -63,7 +63,7 @@ const datos = [
         Depende de cuatro cosas: los metros, el estado de las paredes, la altura y la superficie. Por eso no hay un precio fijo:
         mandame una foto por WhatsApp y te paso presupuesto para tu caso.
       </p>
-      <BotonWhatsApp origen="pintura">Mandar la foto</BotonWhatsApp>
+      <PedirPresupuesto origen="pintura" />
     </div>
   </section>
 
@@ -111,7 +111,7 @@ const datos = [
         <p>Mandame una foto por WhatsApp y te paso presupuesto. O llamá al <a href={linkTelefono()}>{TELEFONO.visible}</a>, {HORARIO.toLowerCase()}.</p>
       </div>
       <div class="cierre__accion">
-        <BotonWhatsApp origen="pintura">Pedir presupuesto</BotonWhatsApp>
+        <PedirPresupuesto origen="pintura" llamar={false} />
       </div>
     </div>
   </section>

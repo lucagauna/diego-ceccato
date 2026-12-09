@@ -56,8 +56,18 @@ export const MENSAJES = {
 
 export type Origen = keyof typeof MENSAJES;
 
-export function linkWhatsApp(origen: Origen): string {
-  return `https://wa.me/${TELEFONO.e164}?text=${encodeURIComponent(MENSAJES[origen])}`;
+/** What the page knows about the visitor's interest: the place it is about, or the job they looked at. */
+export type Detalle = { lugar: string } | { trabajo: string };
+
+/** The pre-filled message, naming the place or the job when the page knows it, so Diego does not have to ask. */
+export function mensajeWhatsApp(origen: Origen, detalle?: Detalle): string {
+  if (detalle && "trabajo" in detalle) return `Hola Diego, vi tu trabajo "${detalle.trabajo}" y quiero pedirte un presupuesto`;
+  if (detalle) return `${MENSAJES[origen]} en ${detalle.lugar}`;
+  return MENSAJES[origen];
+}
+
+export function linkWhatsApp(origen: Origen, detalle?: Detalle): string {
+  return `https://wa.me/${TELEFONO.e164}?text=${encodeURIComponent(mensajeWhatsApp(origen, detalle))}`;
 }
 
 export function linkTelefono(): string {

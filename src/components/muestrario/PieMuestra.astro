@@ -4,16 +4,18 @@
  * links and the link to the jobs, then WhatsApp, phone, Instagram and hours. One line on desktop, two on phones.
  */
 import BotonWhatsApp from "../BotonWhatsApp.astro";
-import { HORARIO, INSTAGRAM, NOMBRE, TELEFONO, linkTelefono, type Origen } from "../../data/contacto";
+import { HORARIO, INSTAGRAM, NOMBRE, TELEFONO, linkTelefono, type Detalle, type Origen } from "../../data/contacto";
 import { muestras } from "../Muestras";
 import { hayTrabajos } from "../../data/publicados";
 import { ruta } from "../../data/sitio";
 
 interface Props {
   contacto?: Origen;
+  /** The place or job the page is about, added to the WhatsApp message. */
+  detalle?: Detalle;
 }
 
-const { contacto = "inicio" } = Astro.props;
+const { contacto = "inicio", detalle } = Astro.props;
 const anio = new Date().getFullYear();
 ---
 
@@ -30,7 +32,7 @@ const anio = new Date().getFullYear();
       {hayTrabajos && <a class="chip" href={ruta("/trabajos/")}>Trabajos</a>}
     </nav>
     <p class="pie__contacto">
-      <BotonWhatsApp origen={contacto} variante="texto">WhatsApp</BotonWhatsApp>
+      <BotonWhatsApp origen={contacto} detalle={detalle} variante="texto">WhatsApp</BotonWhatsApp>
       <a href={linkTelefono()}>{TELEFONO.visible}</a>
       <a class="pie__red" href={INSTAGRAM} target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">

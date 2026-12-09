@@ -5,7 +5,7 @@
  * search engines, and they treat those as spam.
  */
 import Base from "../layouts/Base.astro";
-import BotonWhatsApp from "../components/BotonWhatsApp.astro";
+import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import ListaTrabajos from "../components/ListaTrabajos.astro";
 import PorLugar from "../components/PorLugar.astro";
 import { HORARIO } from "../data/contacto";
@@ -63,6 +63,7 @@ const pasos = [paginasLugar.find((otra) => otra.nombre === zona), nivel === "loc
   seccion="pintura"
   datos={[negocioHogar(), migas(pasos)]}
   contacto="pintura"
+  detalleContacto={{ lugar: nombre }}
 >
   <section class="seccion">
     <div class="contenedor">
@@ -71,7 +72,7 @@ const pasos = [paginasLugar.find((otra) => otra.nombre === zona), nivel === "loc
       <p class="lugar__lead">
         Pinto casas, departamentos y locales en {resto} hace 30 años. Trabajo solo: el que presupuesta hace el trabajo.
       </p>
-      <BotonWhatsApp origen="pintura">Pedir presupuesto</BotonWhatsApp>
+      <PedirPresupuesto origen="pintura" detalle={{ lugar: nombre }} />
       <p class="lugar__horario">{HORARIO}. Mandá una foto y te paso presupuesto.</p>
     </div>
   </section>

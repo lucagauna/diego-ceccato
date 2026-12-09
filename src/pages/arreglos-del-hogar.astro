@@ -5,7 +5,7 @@
  * blue band, and a brass closing. Only the trades he ticked in the form appear.
  */
 import Base from "../layouts/Base.astro";
-import BotonWhatsApp from "../components/BotonWhatsApp.astro";
+import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import Chat from "../components/Chat.astro";
 import UltimoTrabajo from "../components/UltimoTrabajo.astro";
 import { chatArreglos } from "../components/Conversaciones";
@@ -40,7 +40,7 @@ const iconos: Record<string, string> = {
         <p class="ceja">02 · Naranja</p>
         <h1>Arreglos para tu casa en Tigre y Zona Norte</h1>
         <p class="hero__lead">Si ya me conocés por la pintura, también te resuelvo esto. Arreglos chicos y medianos, de los que no justifican llamar a una empresa.</p>
-        <BotonWhatsApp origen="arreglos">Empezar el chat</BotonWhatsApp>
+        <PedirPresupuesto origen="arreglos" />
         <dl class="hechos">
           <div><dt>30 años</dt><dd>de oficio</dd></div>
           <div><dt>Trabajo solo</dt><dd>sin intermediarios</dd></div>
@@ -92,7 +92,7 @@ const iconos: Record<string, string> = {
         <p>Mandame una foto por WhatsApp y te digo si lo hago y cuánto sale. O llamá al <a href={linkTelefono()}>{TELEFONO.visible}</a>, {HORARIO.toLowerCase()}.</p>
       </div>
       <div class="cierre__accion">
-        <BotonWhatsApp origen="arreglos">Mandar la foto</BotonWhatsApp>
+        <PedirPresupuesto origen="arreglos" llamar={false} />
       </div>
     </div>
   </section>

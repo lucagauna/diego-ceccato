@@ -3,20 +3,22 @@
  * The only contact control on the site.
  * `origen` picks the pre-filled message so Diego knows which page the chat came from.
  */
-import { linkWhatsApp, type Origen } from "../data/contacto";
+import { linkWhatsApp, type Detalle, type Origen } from "../data/contacto";
 
 interface Props {
   origen: Origen;
+  /** The place or job the page is about, added to the message. */
+  detalle?: Detalle;
   /** "lleno" is the main call to action; "texto" is an inline link with the icon. */
   variante?: "lleno" | "texto";
   class?: string;
 }
 
-const { origen, variante = "lleno", class: extra = "" } = Astro.props;
+const { origen, detalle, variante = "lleno", class: extra = "" } = Astro.props;
 ---
 
 <a
-  href={linkWhatsApp(origen)}
+  href={linkWhatsApp(origen, detalle)}
   class:list={["wa", `wa--${variante}`, extra]}
   target="_blank"
   rel="noopener"

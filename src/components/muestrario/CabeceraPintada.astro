@@ -5,18 +5,20 @@
  * right on desktop; on phones the fixed bar carries it.
  */
 import BotonWhatsApp from "../BotonWhatsApp.astro";
-import { NOMBRE, type Origen } from "../../data/contacto";
+import { NOMBRE, type Detalle, type Origen } from "../../data/contacto";
 import { muestras } from "../Muestras";
 import { ruta } from "../../data/sitio";
 import { hayTrabajos } from "../../data/publicados";
 
 interface Props {
   contacto?: Origen;
+  /** The place or job the page is about, added to the WhatsApp message. */
+  detalle?: Detalle;
   /** The service page being shown, to mark its link. */
   seccion?: "pintura" | "arreglos";
 }
 
-const { contacto = "inicio", seccion } = Astro.props;
+const { contacto = "inicio", detalle, seccion } = Astro.props;
 const activa = (clase: string) => (seccion === "pintura" && clase === "azul") || (seccion === "arreglos" && clase === "naranja");
 ---
 
@@ -33,7 +35,7 @@ const activa = (clase: string) => (seccion === "pintura" && clase === "azul") ||
       {/* The jobs Diego publishes himself; linked only once there is one to show. */}
       {hayTrabajos && <a class="link link--tiza" href={ruta("/trabajos/")}>Trabajos</a>}
     </nav>
-    <BotonWhatsApp origen={contacto} variante="texto" class="cabecera__wa">WhatsApp</BotonWhatsApp>
+    <BotonWhatsApp origen={contacto} detalle={detalle} variante="texto" class="cabecera__wa">WhatsApp</BotonWhatsApp>
   </div>
 </header>
 

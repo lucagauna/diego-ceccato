@@ -27,3 +27,22 @@ test("listarZonas joins the service areas as a sentence with the given connector
   assert.equal(listarZonas("y"), "Vicente López, San Isidro, San Fernando, Tigre, Nordelta, Benavídez y Malvinas Argentinas");
   assert.equal(listarZonas("o").endsWith(" o Malvinas Argentinas"), true);
 });
+
+test("a place page's message names the place, so Diego knows where the job is", async () => {
+  const { mensajeWhatsApp } = await import("../src/data/contacto.ts");
+  assert.equal(mensajeWhatsApp("pintura", { lugar: "Tigre" }), "Hola Diego, quiero pedirte un presupuesto de pintura en Tigre");
+  const url = new URL(linkWhatsApp("pintura", { lugar: "General Pacheco" }));
+  assert.equal(url.searchParams.get("text"), "Hola Diego, quiero pedirte un presupuesto de pintura en General Pacheco");
+});
+
+test("a job page's message names the job the visitor saw", async () => {
+  const { mensajeWhatsApp } = await import("../src/data/contacto.ts");
+  const texto = mensajeWhatsApp("trabajos", { trabajo: "Frente en Tigre" });
+  assert.equal(texto, 'Hola Diego, vi tu trabajo "Frente en Tigre" y quiero pedirte un presupuesto');
+  assert.equal(new URL(linkWhatsApp("trabajos", { trabajo: "Frente en Tigre" })).searchParams.get("text"), texto);
+});
+
+test("without a detail every origin keeps its own message", async () => {
+  const { mensajeWhatsApp } = await import("../src/data/contacto.ts");
+  for (const origen of Object.keys(MENSAJES) as (keyof typeof MENSAJES)[]) assert.equal(mensajeWhatsApp(origen), MENSAJES[origen]);
+});

@@ -4,18 +4,18 @@
  * always one tap away. Hidden from 720px up, where the hero button is visible anyway.
  */
 import BotonWhatsApp from "./BotonWhatsApp.astro";
-import type { Origen } from "../data/contacto";
+import type { Detalle, Origen } from "../data/contacto";
 
 interface Props {
   origen: Origen;
-  etiqueta: string;
+  detalle?: Detalle;
 }
 
-const { origen, etiqueta } = Astro.props;
+const { origen, detalle } = Astro.props;
 ---
 
 <div class="barra" data-barra-whatsapp>
-  <BotonWhatsApp origen={origen} class="barra__boton">{etiqueta}</BotonWhatsApp>
+  <BotonWhatsApp origen={origen} detalle={detalle} class="barra__boton">Pedir presupuesto por WhatsApp</BotonWhatsApp>
 </div>
 
 <style>
