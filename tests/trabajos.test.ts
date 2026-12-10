@@ -142,10 +142,10 @@ test("a job's description for search engines starts with its title, place includ
   assert.ok(larga.startsWith(`${titulo}. Rasqueteado de la pintura vieja, lijado`));
   assert.match(larga, /[a-zá-ú]…$/);
 });
-test("a job's text is shown in paragraphs, dropping the unfinished sentence the 600-character limit cut", () => {
+test("a job's text is shown in paragraphs, dropping the unfinished sentence the form's limit cut", () => {
   assert.deepEqual(parrafosCompletos("Colocación cesto de basura"), ["Colocación cesto de basura"]);
   assert.deepEqual(parrafosCompletos("Se lijó la reja.\n\nSe pintó con esmalte."), ["Se lijó la reja.", "Se pintó con esmalte."]);
-  const cortado = `Se lijó la reja.\n\n${"Se pintó con dos manos. ".repeat(30)}`.slice(0, MAX_TEXTO - 9) + "se realiz";
+  const cortado = `Se lijó la reja.\n\n${"Se pintó con dos manos. ".repeat(100)}`.slice(0, MAX_TEXTO - 9) + "se realiz";
   assert.equal(cortado.length, MAX_TEXTO);
   const parrafos = parrafosCompletos(cortado);
   assert.equal(parrafos[0], "Se lijó la reja.");
@@ -154,4 +154,16 @@ test("a job's text is shown in paragraphs, dropping the unfinished sentence the 
   // A text under the limit is never cut, even without a final period.
   assert.deepEqual(parrafosCompletos("Pintura de pileta, lijado"), ["Pintura de pileta, lijado"]);
   assert.deepEqual(parrafosCompletos("   "), []);
+});
+
+test("a text the old 600-character limit cut loses its unfinished sentence everywhere the job is shown", () => {
+  const cortado = `${"Se lijó y se pintó la reja. ".repeat(30)}`.slice(0, 591) + "se realiz";
+  assert.equal(cortado.length, 600);
+  const [trabajo] = prepararTrabajos([fila({ texto: cortado })]);
+  assert.match(trabajo.texto, /reja\.$/);
+  assert.ok(!trabajo.texto.includes("realiz"));
+  // 600 characters that end a sentence, or any other length, are kept whole.
+  const entero = `${"a".repeat(598)}.`;
+  assert.equal(prepararTrabajos([fila({ texto: `${entero} ` })])[0].texto, entero);
+  assert.equal(prepararTrabajos([fila({ texto: "Pintura de pileta, lijado" })])[0].texto, "Pintura de pileta, lijado");
 });

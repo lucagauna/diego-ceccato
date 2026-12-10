@@ -26,19 +26,25 @@ export const COMPARTIR = { ancho: 1200, alto: 630 } as const;
 export function archivoCompartir(slug: string): string {
   return `${slug}-compartir.jpg`;
 }
-export const MAX_TEXTO = 600;
+export const MAX_TEXTO = 2000;
+
+/** The lengths at which the upload form cut a text: the old limit of 600 and the current one. */
+const LARGOS_CORTADOS = [600, MAX_TEXTO];
 
 /**
- * A job's text as paragraphs to show. A text that reached MAX_TEXTO was cut by the form,
- * so its last unfinished sentence is dropped; a shorter text is shown whole.
+ * A job's text without the unfinished sentence the form cut: a text exactly at a cut length that
+ * does not end a sentence loses its last part. Any other text is kept whole.
  */
+export function textoCompleto(texto: string): string {
+  const cuerpo = texto.trim();
+  if (!LARGOS_CORTADOS.includes(texto.length) || /[.!?…)]$/.test(cuerpo)) return cuerpo;
+  const fin = Math.max(...[".", "!", "?", "…"].map((signo) => cuerpo.lastIndexOf(signo)));
+  return fin > 0 ? cuerpo.slice(0, fin + 1) : cuerpo;
+}
+
+/** A job's text as paragraphs to show, without a cut sentence. */
 export function parrafosCompletos(texto: string): string[] {
-  let cuerpo = texto.trim();
-  if (texto.length >= MAX_TEXTO && !/[.!?…)]$/.test(cuerpo)) {
-    const fin = Math.max(...[".", "!", "?", "…"].map((signo) => cuerpo.lastIndexOf(signo)));
-    if (fin > 0) cuerpo = cuerpo.slice(0, fin + 1);
-  }
-  return cuerpo
+  return textoCompleto(texto)
     .split(/\n\s*\n/)
     .map((parrafo) => parrafo.replace(/\s+/g, " ").trim())
     .filter(Boolean);
@@ -201,7 +207,7 @@ export function prepararTrabajos(filas: Fila[]): Trabajo[] {
         barrio,
         partido,
         localidad,
-        texto: fila.texto.trim(),
+        texto: textoCompleto(fila.texto),
         fecha: fila.creado,
         fechaLarga: fechaLarga(fila.creado),
         fotos: fila.fotos.map((origen, i) => {

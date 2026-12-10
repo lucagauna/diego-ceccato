@@ -48,7 +48,8 @@ create table if not exists public.trabajos (
   -- Only the neighbourhood, never an address: digits are refused so a street number cannot slip in.
   barrio text not null check (char_length(btrim(barrio)) between 2 and 40 and barrio !~ '[0-9]'),
 
-  texto text not null default '' check (char_length(texto) <= 600),
+  -- The same limit as MAX_TEXTO in src/data/trabajos.ts; texto.sql widened it from 600 on an existing database.
+  texto text not null default '' check (char_length(texto) <= 2000),
 
   -- Paths inside the "trabajos" bucket, in the order they are shown: <user id>/<photo id>.jpg.
   -- Anything else is refused, so a post can never point at a file outside the bucket.

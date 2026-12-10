@@ -63,3 +63,25 @@ test("the secret key of the database never reaches the site", async () => {
   assert.ok(!/sb_secret_[A-Za-z0-9_-]{8,}/.test(codigo), "a secret key is in the page");
   assert.ok(!/eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\./.test(codigo), "a signed token is in the page");
 });
+
+test("the text of a job takes up to 2000 characters, the same limit the database accepts", async () => {
+  const { MAX_TEXTO } = await import("../src/data/trabajos.ts");
+  const { readFile } = await import("node:fs/promises");
+  assert.equal(MAX_TEXTO, 2000);
+  const html = await leer("publicar-trabajo/");
+  assert.match(html, new RegExp(`<textarea name="texto"[^>]*maxlength="${MAX_TEXTO}"`));
+  for (const archivo of ["trabajos.sql", "texto.sql"]) {
+    const sql = await readFile(new URL(`../supabase/${archivo}`, import.meta.url), "utf8");
+    // The constraint itself, not the expected output quoted in a comment.
+    const limites = [...sql.matchAll(/check \(char_length\(texto\) <= (\d+)\)/g)].map(([, n]) => Number(n));
+    assert.deepEqual(limites, [MAX_TEXTO], `${archivo} must allow exactly ${MAX_TEXTO} characters`);
+  }
+});
+
+test("the text of a job shows how many characters are left, so it is never cut without notice", async () => {
+  const html = await leer("publicar-trabajo/");
+  const cuenta = html.match(/<[^>]*data-cuenta-texto[^>]*>([^<]*)</);
+  assert.ok(cuenta, "no character counter next to the text");
+  assert.match(cuenta[0], /aria-live="polite"/);
+  assert.match(cuenta[1], /Hasta 2000 caracteres/);
+});

@@ -5,7 +5,7 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import { esLocalidadDe, esPartido } from "../data/lugares";
-import { BALDE, MAX_FOTOS, SUPABASE_CLAVE, SUPABASE_URL, barrioValido, direccionFoto, fechaLarga, limpiarBarrio, tamanoReducido, tituloDe, type Fila } from "../data/trabajos";
+import { BALDE, MAX_FOTOS, MAX_TEXTO, SUPABASE_CLAVE, SUPABASE_URL, barrioValido, direccionFoto, fechaLarga, limpiarBarrio, tamanoReducido, tituloDe, type Fila } from "../data/trabajos";
 
 /** JPEG quality of the uploaded photos: sharp on a phone, a few hundred kilobytes each. */
 const CALIDAD = 0.85;
@@ -63,6 +63,16 @@ export function iniciar(raiz: HTMLElement) {
   const campoFotos = $<HTMLInputElement>("[data-fotos]");
   const miniaturas = $<HTMLUListElement>("[data-miniaturas]");
   const campoBarrio = $<HTMLInputElement>('input[name="barrio"]');
+  const campoTexto = $<HTMLTextAreaElement>('textarea[name="texto"]');
+  const cuentaTexto = $("[data-cuenta-texto]");
+
+  /** How many characters are left, so a long text is never cut without notice. */
+  function contarTexto() {
+    const quedan = MAX_TEXTO - campoTexto.value.length;
+    cuentaTexto.textContent =
+      campoTexto.value.length === 0 ? `Hasta ${MAX_TEXTO} caracteres.` : quedan > 0 ? `Quedan ${quedan} caracteres.` : `Llegaste al límite de ${MAX_TEXTO} caracteres.`;
+  }
+  campoTexto.addEventListener("input", contarTexto);
   const ayudaBarrio = $("[data-ayuda-barrio]");
   const publicar = $<HTMLButtonElement>("[data-publicar]");
   const estado = $("[data-estado]");
@@ -84,6 +94,8 @@ export function iniciar(raiz: HTMLElement) {
   function explicar(error: { message?: string; code?: string; statusCode?: string } | null): string {
     const texto = `${error?.code ?? ""} ${error?.statusCode ?? ""} ${error?.message ?? ""}`.toLowerCase();
     if (/42501|row-level security|403|unauthorized/.test(texto)) return "Tu usuario no tiene permiso para publicar. Avisale a Luca.";
+    // A check the database refused: the post broke a limit (the text's length, the barrio) that the form did not stop.
+    if (/23514|check constraint/.test(texto)) return "La base no aceptó el trabajo: algún dato es demasiado largo. Acortá el texto y avisale a Luca.";
     return "No se pudo. Revisá la conexión y probá de nuevo.";
   }
 
@@ -215,6 +227,7 @@ export function iniciar(raiz: HTMLElement) {
       elegidas.length = 0;
       pintarMiniaturas();
       nuevo.reset();
+      contarTexto();
       mostrarLugar();
       decir(estado, "Publicado. Aparece en la web en unos minutos.", "bien");
       cargarLista();
