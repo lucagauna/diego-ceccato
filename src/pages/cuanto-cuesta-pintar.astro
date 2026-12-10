@@ -7,7 +7,7 @@
 import Base from "../layouts/Base.astro";
 import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import PorLugar from "../components/PorLugar.astro";
-import { HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
+import { DATOS_PRESUPUESTO, HORARIO, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
 import { migas } from "../data/schema";
 import { ruta } from "../data/sitio";
 
@@ -21,13 +21,6 @@ const factores = [
   { nombre: "La superficie", texto: "Pared, hierro o madera: cada una lleva una preparación distinta." },
   { nombre: "Las manos y el color", texto: "Pasar de un color oscuro a uno claro lleva más manos de pintura que repetir el mismo color." },
   { nombre: "Los muebles", texto: "Un ambiente vacío se pinta más rápido que uno con muebles que hay que mover y cubrir." },
-];
-
-const datosPresupuesto = [
-  "Una foto de lo que hay que pintar.",
-  "Si es interior o exterior.",
-  "Cuántos ambientes son, o los metros aproximados.",
-  "Si hay grietas, humedad o pintura que se descascara.",
 ];
 
 const preguntas = [
@@ -107,7 +100,7 @@ const datos = [
       <p class="ceja">Pedir presupuesto</p>
       <h2>Qué mandar para el presupuesto.</h2>
       <ul class="lista">
-        {datosPresupuesto.map((d) => <li>{d}</li>)}
+        {DATOS_PRESUPUESTO.map((d) => <li>{d}</li>)}
       </ul>
       <PedirPresupuesto origen="pintura" llamar={false} />
     </div>

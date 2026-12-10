@@ -175,3 +175,44 @@ test("the painting page, the list of jobs and each job link to the place pages t
     if (suyos.length === 0) assert.doesNotMatch(html, /href="[^"]*pintor-en-/, `${trabajo.slug} links to a place it does not have`);
   }
 });
+
+const { parrafosCompletos } = await import("../src/data/trabajos.ts");
+const { OPINIONES } = await import("../src/data/opiniones.ts");
+const datosDe = (html) =>
+  scripts(html)
+    .filter(([, atributos]) => /type="application\/ld\+json"/.test(atributos))
+    .map(([, , cuerpo]) => JSON.parse(cuerpo));
+
+test("a place page tells what was done in each of its jobs, in Diego's words, without a cut sentence", async () => {
+  for (const { nombre, propios } of conPagina) {
+    const html = await leer(rutaDe(nombre));
+    assert.match(html, new RegExp(`<h2[^>]*>Cómo fue cada trabajo en ${comoHtml(nombre)}</h2>`));
+    for (const trabajo of propios) for (const parrafo of parrafosCompletos(trabajo.texto)) assert.ok(html.includes(comoHtml(parrafo)), `${rutaDe(nombre)} lacks: ${parrafo.slice(0, 40)}`);
+  }
+});
+
+test("a place page shows the client reviews from Google and what to send for a quote", async () => {
+  for (const { nombre } of conPagina) {
+    const html = await leer(rutaDe(nombre));
+    for (const opinion of OPINIONES) assert.ok(html.includes(comoHtml(opinion.texto)), `${rutaDe(nombre)} lacks the review by ${opinion.autor}`);
+    assert.match(html, /Qué mandar para el presupuesto/);
+    for (const dato of [/interior o exterior/i, /grietas/i]) assert.match(html, dato);
+  }
+});
+
+test("a place page answers the usual questions, also as FAQPage JSON-LD, without amounts", async () => {
+  for (const { nombre } of conPagina) {
+    const html = await leer(rutaDe(nombre));
+    const faq = datosDe(html).find((dato) => dato["@type"] === "FAQPage");
+    assert.ok(faq, `${rutaDe(nombre)} has no FAQPage`);
+    const preguntas = faq.mainEntity.map((p) => p.name);
+    assert.ok(preguntas.includes(`¿Cuánto cuesta pintar en ${nombre}?`), `${rutaDe(nombre)} lacks the price question`);
+    assert.ok(preguntas.length >= 3);
+    for (const p of faq.mainEntity) {
+      assert.ok(html.includes(comoHtml(p.name)), `question not visible: ${p.name}`);
+      assert.ok(html.includes(comoHtml(p.acceptedAnswer.text)), `answer not visible: ${p.name}`);
+    }
+    const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ");
+    assert.doesNotMatch(texto, /\$\s?\d|\d\s?pesos|ARS/i);
+  }
+});

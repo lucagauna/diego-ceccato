@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barrioValido, descripcionDe, direccionFoto, fechaLarga, limpiarBarrio, medidasJpeg, prepararTrabajos, tamanoReducido, tituloDe, type Fila } from "../src/data/trabajos.ts";
+import { MAX_TEXTO, barrioValido, descripcionDe, parrafosCompletos, direccionFoto, fechaLarga, limpiarBarrio, medidasJpeg, prepararTrabajos, tamanoReducido, tituloDe, type Fila } from "../src/data/trabajos.ts";
 import { slugLugar } from "../src/data/lugares.ts";
 
 const fila = (cambios: Partial<Fila> = {}): Fila => ({
@@ -141,4 +141,17 @@ test("a job's description for search engines starts with its title, place includ
   assert.ok(larga.length <= 160, `${larga.length} characters`);
   assert.ok(larga.startsWith(`${titulo}. Rasqueteado de la pintura vieja, lijado`));
   assert.match(larga, /[a-zá-ú]…$/);
+});
+test("a job's text is shown in paragraphs, dropping the unfinished sentence the 600-character limit cut", () => {
+  assert.deepEqual(parrafosCompletos("Colocación cesto de basura"), ["Colocación cesto de basura"]);
+  assert.deepEqual(parrafosCompletos("Se lijó la reja.\n\nSe pintó con esmalte."), ["Se lijó la reja.", "Se pintó con esmalte."]);
+  const cortado = `Se lijó la reja.\n\n${"Se pintó con dos manos. ".repeat(30)}`.slice(0, MAX_TEXTO - 9) + "se realiz";
+  assert.equal(cortado.length, MAX_TEXTO);
+  const parrafos = parrafosCompletos(cortado);
+  assert.equal(parrafos[0], "Se lijó la reja.");
+  assert.match(parrafos.at(-1)!, /manos\.$/);
+  assert.ok(!parrafos.join(" ").includes("realiz"));
+  // A text under the limit is never cut, even without a final period.
+  assert.deepEqual(parrafosCompletos("Pintura de pileta, lijado"), ["Pintura de pileta, lijado"]);
+  assert.deepEqual(parrafosCompletos("   "), []);
 });

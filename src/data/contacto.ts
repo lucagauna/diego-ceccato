@@ -44,6 +44,14 @@ export const ZONAS = [
   "Malvinas Argentinas",
 ] as const;
 
+/** What to send Diego for a painting quote: the same data Google's AI overviews ask for. */
+export const DATOS_PRESUPUESTO = [
+  "Una foto de lo que hay que pintar.",
+  "Si es interior o exterior.",
+  "Cuántos ambientes son, o los metros aproximados.",
+  "Si hay grietas, humedad o pintura que se descascara.",
+] as const;
+
 /** The service areas as a sentence: "A, B y C" or "A, B o C". */
 export function listarZonas(conector: "y" | "o" = "y"): string {
   return ZONAS.join(", ").replace(/, ([^,]*)$/, ` ${conector} $1`);

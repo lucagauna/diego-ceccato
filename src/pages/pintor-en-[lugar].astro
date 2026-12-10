@@ -8,7 +8,9 @@ import Base from "../layouts/Base.astro";
 import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import ListaTrabajos from "../components/ListaTrabajos.astro";
 import PorLugar from "../components/PorLugar.astro";
-import { HORARIO } from "../data/contacto";
+import Opiniones from "../components/Opiniones.astro";
+import { DATOS_PRESUPUESTO, HORARIO } from "../data/contacto";
+import { parrafosCompletos } from "../data/trabajos";
 import { PARTIDOS, PARTIDOS_POR_ZONA, slugLugar, type Partido, type Zona } from "../data/lugares";
 import { paginasLugar, type PaginaLugar } from "../data/publicados";
 import { migas, negocioHogar } from "../data/schema";
@@ -55,13 +57,41 @@ const pasos = [paginasLugar.find((otra) => otra.nombre === zona), nivel === "loc
   .filter((otra): otra is PaginaLugar => Boolean(otra) && otra !== pagina)
   .concat(pagina)
   .map((otra) => ({ nombre: `Pintor en ${otra.nombre}`, ruta: otra.ruta }));
+
+// The usual questions, answered only with what Diego confirmed: no amounts.
+const enLista = (nombres: string[]) => (nombres.length > 1 ? `${nombres.slice(0, -1).join(", ")} y ${nombres.at(-1)}` : (nombres[0] ?? ""));
+const donde = {
+  zona: `En los partidos de ${enLista(lugares)}.`,
+  partido: lugares.length > 0 ? `En ${enLista(lugares)}.` : `En todo el partido de ${nombre}.`,
+  localidad: `En ${nombre} y el resto del partido de ${partido}.`,
+}[nivel];
+const preguntas = [
+  {
+    q: `¿Cuánto cuesta pintar en ${nombre}?`,
+    a: "Depende de los metros, el estado de las paredes, la altura y la superficie. Mandame una foto por WhatsApp y te paso presupuesto.",
+  },
+  { q: `¿En qué lugares de ${nombre} trabajás?`, a: donde },
+  {
+    q: `¿Qué trabajos hacés en ${nombre}?`,
+    a: "Pintura de interiores, exteriores y frentes, rejas, portones y aberturas de hierro y madera. También arreglos del hogar: plomería, carpintería, herrería, puertas y cerraduras, colocaciones, quinchos y parrillas.",
+  },
+  {
+    q: "¿Cómo pido presupuesto?",
+    a: "Mandame por WhatsApp una foto, si es interior o exterior, cuántos ambientes son y si hay grietas o humedad. Con eso te paso presupuesto.",
+  },
+];
+const faq = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: preguntas.map((p) => ({ "@type": "Question", name: p.q, acceptedAnswer: { "@type": "Answer", text: p.a } })),
+};
 ---
 
 <Base
   titulo={`Pintor en ${nombre} · Diego Ceccato Pintor`}
   descripcion={descripcion}
   seccion="pintura"
-  datos={[negocioHogar(), migas(pasos)]}
+  datos={[negocioHogar(), migas(pasos), faq]}
   contacto="pintura"
   detalleContacto={{ lugar: nombre }}
 >
@@ -82,6 +112,18 @@ const pasos = [paginasLugar.find((otra) => otra.nombre === zona), nivel === "loc
       <h2>{cuantos} en {nombre}</h2>
       <PorLugar rotulo={nivel === "zona" ? "Por partido:" : "Por localidad:"} paginas={adentro} />
       <ListaTrabajos trabajos={trabajos} nivel="h3" />
+
+      {/* What Diego wrote of each job: what a list of painters cannot show. */}
+      <h2 class="lugar__titulo">Cómo fue cada trabajo en {nombre}</h2>
+      {
+        trabajos.map((trabajo) => (
+          <article class="lugar__trabajo">
+            <h3><a href={ruta(`/trabajos/${trabajo.slug}/`)}>{trabajo.titulo}</a></h3>
+            {parrafosCompletos(trabajo.texto).map((parrafo) => <p class="lugar__texto">{parrafo}</p>)}
+          </article>
+        ))
+      }
+
       <h2 class="lugar__titulo">Dónde y qué hago en {nombre}</h2>
       <p class="lugar__texto">
         {nivel === "zona" && "Trabajo en los partidos de "}
@@ -114,9 +156,26 @@ const pasos = [paginasLugar.find((otra) => otra.nombre === zona), nivel === "loc
         <a href={ruta("/pintura/")}>Todo lo que pinto</a> · <a href={ruta("/cuanto-cuesta-pintar/")}>Cuánto cuesta pintar</a> ·
         <a href={ruta("/trabajos/")}>Todos los trabajos</a>
       </p>
+      <h2 class="lugar__titulo">Qué mandar para el presupuesto</h2>
+      <ul class="lugar__lista">
+        {DATOS_PRESUPUESTO.map((dato) => <li>{dato}</li>)}
+      </ul>
+      <PedirPresupuesto origen="pintura" detalle={{ lugar: nombre }} llamar={false} />
+
+      <h2 class="lugar__titulo">Preguntas sobre pintar en {nombre}</h2>
+      {
+        preguntas.map((p) => (
+          <div class="lugar__pregunta">
+            <h3>{p.q}</h3>
+            <p class="lugar__texto">{p.a}</p>
+          </div>
+        ))
+      }
       <PorLugar rotulo="También en:" paginas={alrededor} />
     </div>
   </section>
+
+  <Opiniones />
 </Base>
 
 <style>
@@ -143,5 +202,21 @@ const pasos = [paginasLugar.find((otra) => otra.nombre === zona), nivel === "loc
 
   .lugar__mas {
     margin: 32px 0 0;
+  }
+
+  .lugar__trabajo h3,
+  .lugar__pregunta h3 {
+    margin: 24px 0 8px;
+    font-size: var(--t-2);
+  }
+
+  .lugar__lista {
+    display: grid;
+    gap: 8px;
+    max-width: var(--medida);
+    margin: 0 0 24px;
+    padding-left: 1.2em;
+    font-size: var(--t-1);
+    color: var(--tinta);
   }
 </style>

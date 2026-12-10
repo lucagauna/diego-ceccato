@@ -28,6 +28,22 @@ export function archivoCompartir(slug: string): string {
 }
 export const MAX_TEXTO = 600;
 
+/**
+ * A job's text as paragraphs to show. A text that reached MAX_TEXTO was cut by the form,
+ * so its last unfinished sentence is dropped; a shorter text is shown whole.
+ */
+export function parrafosCompletos(texto: string): string[] {
+  let cuerpo = texto.trim();
+  if (texto.length >= MAX_TEXTO && !/[.!?…)]$/.test(cuerpo)) {
+    const fin = Math.max(...[".", "!", "?", "…"].map((signo) => cuerpo.lastIndexOf(signo)));
+    if (fin > 0) cuerpo = cuerpo.slice(0, fin + 1);
+  }
+  return cuerpo
+    .split(/\n\s*\n/)
+    .map((parrafo) => parrafo.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
 /** The kinds of job, as the database stores them, with the words that open a post's title. */
 export const TIPOS = {
   interiores: "Pintura de interiores",
