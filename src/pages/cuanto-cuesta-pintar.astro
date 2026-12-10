@@ -13,9 +13,21 @@ import { ruta } from "../data/sitio";
 
 const factores = [
   { nombre: "Los metros", texto: "Cuántas paredes, techos y aberturas hay que pintar." },
-  { nombre: "El estado de las paredes", texto: "Las grietas y la humedad se reparan antes de pintar, para que la pintura dure." },
+  {
+    nombre: "El estado de las paredes",
+    texto: "Las grietas y la humedad se reparan antes de pintar, para que la pintura dure. En las casas cerca del río, en Tigre y el Delta, la humedad aparece más seguido.",
+  },
   { nombre: "La altura y el acceso", texto: "Un techo alto, un frente o una medianera no se pintan igual que una pared de un ambiente." },
   { nombre: "La superficie", texto: "Pared, hierro o madera: cada una lleva una preparación distinta." },
+  { nombre: "Las manos y el color", texto: "Pasar de un color oscuro a uno claro lleva más manos de pintura que repetir el mismo color." },
+  { nombre: "Los muebles", texto: "Un ambiente vacío se pinta más rápido que uno con muebles que hay que mover y cubrir." },
+];
+
+const datosPresupuesto = [
+  "Una foto de lo que hay que pintar.",
+  "Si es interior o exterior.",
+  "Cuántos ambientes son, o los metros aproximados.",
+  "Si hay grietas, humedad o pintura que se descascara.",
 ];
 
 const preguntas = [
@@ -28,6 +40,10 @@ const preguntas = [
     a: "Porque dos paredes con los mismos metros pueden necesitar trabajos muy distintos: una con humedad lleva reparación antes de pintar. Con la foto te paso un precio para tu caso.",
   },
   { q: "¿Cómo pido presupuesto?", a: "Mandame una foto de lo que hay que pintar por WhatsApp y te paso presupuesto." },
+  {
+    q: "¿Qué tengo que mandar para el presupuesto?",
+    a: "Una foto, si es interior o exterior, cuántos ambientes son y si hay grietas o humedad. Con eso te paso presupuesto.",
+  },
   { q: "¿En qué zonas trabajás?", a: `${listarZonas("y")}.` },
 ];
 
@@ -60,7 +76,7 @@ const datos = [
       <p class="ceja"><a href={ruta("/pintura/")}>Pintura</a> · Precios</p>
       <h1>¿Cuánto cuesta pintar en Tigre y Zona Norte?</h1>
       <p class="hero__lead">
-        Depende de cuatro cosas: los metros, el estado de las paredes, la altura y la superficie. Por eso no hay un precio fijo:
+        Depende sobre todo de los metros, el estado de las paredes, la altura y la superficie. Por eso no hay un precio fijo:
         mandame una foto por WhatsApp y te paso presupuesto para tu caso.
       </p>
       <PedirPresupuesto origen="pintura" />
@@ -83,6 +99,17 @@ const datos = [
       <p class="nota">
         30 años de oficio y trabajo solo: el que presupuesta hace el trabajo. Mirá <a href={ruta("/trabajos/")}>los trabajos terminados</a>.
       </p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <p class="ceja">Pedir presupuesto</p>
+      <h2>Qué mandar para el presupuesto.</h2>
+      <ul class="lista">
+        {datosPresupuesto.map((d) => <li>{d}</li>)}
+      </ul>
+      <PedirPresupuesto origen="pintura" llamar={false} />
     </div>
   </section>
 
@@ -134,6 +161,7 @@ const datos = [
   .tarjeta h3 { margin: 0; }
   .tarjeta p { margin: 0; color: var(--tinta); }
   .nota { margin: 24px 0 0; color: var(--tinta); }
+  .lista { margin: 0 0 24px; padding-left: 1.2em; display: grid; gap: 8px; color: var(--tinta); font-size: var(--t-1); }
 
   .banda { background: var(--imprimacion); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
 

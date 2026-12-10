@@ -36,6 +36,22 @@ test("the pricing page explains what the price depends on and how to ask for a q
   assert.match(html, /foto/i);
 });
 
+test("the pricing page covers the factors Google's AI overviews repeat", async () => {
+  const html = await leer(RUTA);
+  assert.match(html, /manos/i);
+  assert.match(html, /color oscuro/i);
+  assert.match(html, /cerca del río/i);
+  assert.match(html, /muebles/i);
+});
+
+test("the pricing page lists what to send for a quote, also as a FAQ", async () => {
+  const html = await leer(RUTA);
+  assert.match(html, /Qué mandar para el presupuesto/);
+  for (const dato of [/interior o exterior/i, /ambientes/i, /grietas/i]) assert.match(html, dato);
+  const faq = jsonLd(html).find((d) => d["@type"] === "FAQPage");
+  assert.ok(faq.mainEntity.some((p) => p.name === "¿Qué tengo que mandar para el presupuesto?"));
+});
+
 test("the pricing page's WhatsApp buttons ask for a painting quote", async () => {
   const html = await leer(RUTA);
   const links = html.match(/https:\/\/wa\.me\/5491134883317\?text=[^"']+/g) ?? [];
@@ -62,7 +78,10 @@ test("the pricing page carries FAQPage and breadcrumb JSON-LD, and nothing else 
 });
 
 test("the painting page and the place pages link to the pricing page", async () => {
-  for (const origen of ["pintura/", "pintor-en-tigre/", "pintor-en-zona-norte/"]) {
+  // The place pages that exist are the ones the sitemap lists.
+  const lugares = [...(await leer("sitemap-0.xml")).matchAll(/<loc>[^<]*\/(pintor-en-[^/<]+\/)<\/loc>/g)].map(([, ruta]) => ruta);
+  assert.ok(lugares.length > 0, "no place page to check");
+  for (const origen of ["pintura/", ...lugares]) {
     const html = await leer(origen);
     assert.ok(html.includes(`href="${BASE}${RUTA}"`), `${origen} does not link to the pricing page`);
   }
