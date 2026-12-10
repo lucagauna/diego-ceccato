@@ -45,6 +45,19 @@ export function negocioHogar() {
   };
 }
 
+/** The site itself, home only: gives search engines the name to show for the site. */
+export function sitioWeb() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITIO}/#sitio`,
+    name: NOMBRE,
+    url: `${SITIO}/`,
+    inLanguage: "es-AR",
+    publisher: { "@id": `${SITIO}/#hogar` },
+  };
+}
+
 /** The trail from the home down to a page, for search results: each step a name and a site path. */
 export function migas(pasos: { nombre: string; ruta: `/${string}` }[]) {
   return {
@@ -75,6 +88,28 @@ export function personaDiego() {
       addressLocality: "Tigre",
       addressRegion: "Buenos Aires",
       addressCountry: "AR",
+    },
+  };
+}
+
+/** The list of jobs as a collection: each job by position, title and URL, in the order the page shows them. */
+export function listaTrabajos(trabajos: Trabajo<Foto>[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Trabajos terminados en Tigre y Zona Norte",
+    url: urlAbsoluta("/trabajos/"),
+    inLanguage: "es-AR",
+    isPartOf: { "@id": `${SITIO}/#sitio` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: trabajos.length,
+      itemListElement: trabajos.map((trabajo, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: urlAbsoluta(`/trabajos/${trabajo.slug}/`),
+        name: trabajo.titulo,
+      })),
     },
   };
 }

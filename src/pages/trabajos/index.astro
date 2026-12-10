@@ -7,12 +7,17 @@ import Base from "../../layouts/Base.astro";
 import ListaTrabajos from "../../components/ListaTrabajos.astro";
 import PorLugar from "../../components/PorLugar.astro";
 import { hayTrabajos, trabajos } from "../../data/publicados";
+import { listaTrabajos, migas } from "../../data/schema";
+
+// An empty list is noindex and describes nothing.
+const datos = hayTrabajos ? [listaTrabajos(trabajos), migas([{ nombre: "Trabajos", ruta: "/trabajos/" }])] : undefined;
 ---
 
 <Base
   titulo="Trabajos de pintura y arreglos en Tigre y Zona Norte · Diego Ceccato Pintor"
   descripcion="Fotos de trabajos terminados de pintura y arreglos del hogar en Tigre y Zona Norte, del más nuevo al más viejo."
   contacto="trabajos"
+  datos={datos}
 >
   {/* An empty section is not for search engines. */}
   {!hayTrabajos && <meta slot="head" name="robots" content="noindex, nofollow" />}

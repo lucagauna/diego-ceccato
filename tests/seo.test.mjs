@@ -61,7 +61,7 @@ for (const ruta of ["pintura/", "arreglos-del-hogar/"]) {
 
 test("home: Person JSON-LD for Diego and the HousePainter business he founded", async () => {
   const datos = jsonLd(await leer("index.html"));
-  assert.equal(datos.length, 2);
+  assert.equal(datos.length, 3);
   const [persona, negocio] = datos;
   assert.equal(persona["@type"], "Person");
   assert.equal(persona.name, "Diego Ceccato");
@@ -69,6 +69,20 @@ test("home: Person JSON-LD for Diego and the HousePainter business he founded", 
   assert.equal(negocio.telephone, "+5491134883317");
   assert.deepEqual(negocio.founder, { "@id": persona["@id"] });
   assert.ok(!("streetAddress" in negocio.address), "home address must never be published");
+});
+
+test("home: WebSite JSON-LD gives search engines the site's name and URL", async () => {
+  const sitio = jsonLd(await leer("index.html")).find((dato) => dato["@type"] === "WebSite");
+  assert.ok(sitio, "WebSite JSON-LD is missing");
+  assert.equal(sitio.name, "Diego Ceccato Pintor");
+  assert.equal(sitio.url, `${SITIO}/`);
+  assert.equal(sitio.inLanguage, "es-AR");
+});
+
+test("only the home carries the WebSite JSON-LD", async () => {
+  for (const ruta of ["pintura/", "cuanto-cuesta-pintar/", "trabajos/"]) {
+    assert.ok(!jsonLd(await leer(`${ruta}index.html`)).some((dato) => dato["@type"] === "WebSite"), `${ruta} has WebSite`);
+  }
 });
 
 test("every job page describes the job as an Article: title, date, photos, place and who did it", async () => {

@@ -145,6 +145,30 @@ test("the header links to the jobs once there is one to show", async () => {
   }
 });
 
+const jsonLd = (html) =>
+  [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
+    .filter(([, attrs]) => /type="application\/ld\+json"/.test(attrs))
+    .map(([, , cuerpo]) => JSON.parse(cuerpo));
+
+test("the list of jobs describes itself as a CollectionPage listing every job in order, with its breadcrumb", async () => {
+  const datos = jsonLd(await leer("trabajos/"));
+  const coleccion = datos.find((dato) => dato["@type"] === "CollectionPage");
+  if (!hay) return assert.equal(coleccion, undefined, "an empty list must not describe a collection");
+  assert.ok(coleccion, "CollectionPage JSON-LD is missing");
+  assert.equal(coleccion.url, `${RAIZ}/trabajos/`);
+  assert.equal(coleccion.isPartOf["@id"], `${RAIZ}/#sitio`);
+  const lista = coleccion.mainEntity;
+  assert.equal(lista["@type"], "ItemList");
+  assert.equal(lista.numberOfItems, trabajos.length);
+  assert.deepEqual(
+    lista.itemListElement.map((item) => [item.position, item.url, item.name]),
+    trabajos.map((trabajo, i) => [i + 1, `${RAIZ}/trabajos/${trabajo.slug}/`, trabajo.titulo]),
+  );
+  const migas = datos.find((dato) => dato["@type"] === "BreadcrumbList");
+  assert.ok(migas, "BreadcrumbList JSON-LD is missing");
+  assert.deepEqual(migas.itemListElement.map((paso) => paso.item), [`${RAIZ}/`, `${RAIZ}/trabajos/`]);
+});
+
 test("the jobs section is public only once there is a job to show", async () => {
   const lista = await leer("trabajos/");
   const mapa = await leer("sitemap-0.xml");
