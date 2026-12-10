@@ -39,7 +39,9 @@ for (const [ruta, esperado] of Object.entries(paginas)) {
   test(`${ruta} ships no JavaScript and no empty marketing phrases`, async () => {
     const html = await leer(ruta);
     for (const [, attrs] of html.matchAll(/<script([^>]*)>/gi)) assert.match(attrs, /type="application\/ld\+json"|data-antes-despues/);
-    assert.doesNotMatch(html, /soluciones integrales|calidad garantizada|los mejores|de confianza|sin vueltas|jerarquía y excelencia/i);
+    // Client reviews are quoted verbatim from Google, so the ban covers only the site's own copy.
+    const propio = html.replace(/<section[^>]*class="opiniones[\s\S]*?<\/section>/, "");
+    assert.doesNotMatch(propio, /soluciones integrales|calidad garantizada|los mejores|de confianza|sin vueltas|jerarquía y excelencia/i);
   });
 
   test(`${ruta} internal links point to pages that exist in dist`, async () => {

@@ -1,0 +1,49 @@
+---
+/**
+ * What clients wrote on Google, copied by hand (see data/opiniones.ts), with a link to the
+ * profile where every review lives. Plain HTML: no Google widget, no JavaScript.
+ */
+import { PERFIL_GOOGLE } from "../data/contacto";
+import { OPINIONES } from "../data/opiniones";
+---
+
+<section class="opiniones seccion">
+  <div class="contenedor">
+    <h2>Lo que dicen los clientes</h2>
+    <ul class="opiniones__lista">
+      {
+        OPINIONES.map((opinion) => (
+          <li class="opinion">
+            <figure>
+              <p class="opinion__estrellas" role="img" aria-label={`${opinion.estrellas} de 5 estrellas`}>
+                {"★".repeat(opinion.estrellas)}
+              </p>
+              <blockquote>
+                <p>{opinion.texto}</p>
+              </blockquote>
+              <figcaption>{opinion.autor}, en Google</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+    {PERFIL_GOOGLE && (
+      <p class="opiniones__ver">
+        <a href={PERFIL_GOOGLE} target="_blank" rel="noopener">Ver opiniones de clientes en Google</a>
+      </p>
+    )}
+  </div>
+</section>
+
+<style>
+  .opiniones h2 { margin: 0 0 24px; }
+  .opiniones__lista { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .opinion { background: var(--imprimacion); border-radius: var(--radio); padding: 20px; }
+  .opinion figure { margin: 0; display: flex; flex-direction: column; gap: 10px; height: 100%; }
+  .opinion__estrellas { margin: 0; color: var(--naranja-texto); letter-spacing: 2px; font-size: 1.15rem; }
+  .opinion blockquote { margin: 0; flex: 1; }
+  .opinion blockquote p { margin: 0; }
+  .opinion figcaption { color: var(--tinta-suave); font-weight: 600; }
+  .opiniones__ver { margin: 20px 0 0; }
+  .opiniones__ver a { font-weight: 600; }
+</style>

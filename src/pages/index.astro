@@ -10,9 +10,10 @@ import ArmarMensaje from "../components/ArmarMensaje.astro";
 import BotonLlamar from "../components/BotonLlamar.astro";
 import ComoFunciona from "../components/ComoFunciona.astro";
 import ListaTrabajos from "../components/ListaTrabajos.astro";
+import Opiniones from "../components/Opiniones.astro";
 import PedirPresupuesto from "../components/PedirPresupuesto.astro";
 import ZonasDondeTrabajo from "../components/ZonasDondeTrabajo.astro";
-import { HORARIO, PERFIL_GOOGLE, listarZonas } from "../data/contacto";
+import { HORARIO, listarZonas } from "../data/contacto";
 import { hayTrabajos, trabajos } from "../data/publicados";
 import { negocioHogar, personaDiego } from "../data/schema";
 import { ruta } from "../data/sitio";
@@ -98,15 +99,12 @@ import { ruta } from "../data/sitio";
             <a href={ruta("/trabajos/")}>Ver todos los trabajos</a>
           </div>
           <ListaTrabajos trabajos={trabajos.slice(0, 3)} nivel="h3" />
-          {PERFIL_GOOGLE && (
-            <p class="recientes__opiniones">
-              <a href={PERFIL_GOOGLE} target="_blank" rel="noopener">Ver opiniones de clientes en Google</a>
-            </p>
-          )}
         </div>
       </section>
     )
   }
+
+  <Opiniones />
 
   <ZonasDondeTrabajo />
 
@@ -176,8 +174,7 @@ import { ruta } from "../data/sitio";
 
   .recientes__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
   .recientes__cabeza h2 { margin: 0; }
-  .recientes__cabeza a, .recientes__opiniones a { font-weight: 600; }
-  .recientes__opiniones { margin: 20px 0 0; }
+  .recientes__cabeza a { font-weight: 600; }
 
   .oficio__cabeza {
     max-width: var(--medida);

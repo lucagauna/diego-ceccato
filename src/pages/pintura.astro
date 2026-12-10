@@ -11,6 +11,7 @@ import Chat from "../components/Chat.astro";
 import AntesDespues from "../components/AntesDespues.astro";
 import UltimoTrabajo from "../components/UltimoTrabajo.astro";
 import PorLugar from "../components/PorLugar.astro";
+import Opiniones from "../components/Opiniones.astro";
 import { chatPintura } from "../components/Conversaciones";
 import { DIAS, HORARIO, HORAS, TELEFONO, linkTelefono, listarZonas } from "../data/contacto";
 import { negocioHogar } from "../data/schema";
@@ -124,6 +125,8 @@ const preguntas = [
   </section>
 
   <UltimoTrabajo pagina="pintura" />
+
+  <Opiniones />
 
   <section class="seccion">
     <div class="contenedor dos">
