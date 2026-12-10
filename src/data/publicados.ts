@@ -29,7 +29,15 @@ export interface PaginaLugar {
 
 const rutaLugar = (nombre: string): `/${string}` => `/pintor-en-${slugLugar(nombre)}/`;
 const nombresPartidos = new Set<string>(NOMBRES_PARTIDOS);
+/**
+ * A place gets a page only with enough jobs of its own to be worth more than its parent's page:
+ * pages that repeat each other with another place name are what search engines treat as thin.
+ */
+export const MINIMO_TRABAJOS_LUGAR = 3;
 const conTrabajos = (pagina: PaginaLugar) => pagina.trabajos.length > 0;
+const suficientes = (pagina: PaginaLugar) => pagina.trabajos.length >= MINIMO_TRABAJOS_LUGAR;
+// A zona whose jobs all come from one partido would repeat that partido's page.
+const variosPartidos = (pagina: PaginaLugar) => new Set(pagina.trabajos.map((trabajo) => trabajo.partido)).size > 1;
 
 const paginasZona: PaginaLugar[] = NOMBRES_ZONAS.map((zona) => {
   const suyos: readonly Partido[] = PARTIDOS_POR_ZONA[zona];
@@ -55,14 +63,36 @@ const paginasLocalidad: PaginaLugar[] = nombresLocalidades.flatMap((nombre) => {
   return [{ nombre, nivel: "localidad" as const, zona: zonaDe(partido), partido, ruta: rutaLugar(nombre), trabajos: propios }];
 });
 
+// A localidad holding every job of its partido would repeat the partido's page, which is the wider search.
+const menosQueSuPartido = (pagina: PaginaLugar) => trabajos.some((trabajo) => trabajo.partido === pagina.partido && trabajo.localidad !== pagina.nombre);
+const conPagina = (pagina: PaginaLugar) =>
+  suficientes(pagina) && { zona: variosPartidos, partido: () => true, localidad: menosQueSuPartido }[pagina.nivel](pagina);
+
 /**
  * The places that get a page, each zona followed by its partidos, each partido by its localidades:
- * only places with a job. A place without jobs would be an empty page made only for search engines.
+ * only places with enough jobs of their own. A partido or localidad is listed even when its zona has no page.
  */
 export const paginasLugar: PaginaLugar[] = paginasZona.flatMap((zona) => [
-  zona,
-  ...paginasPartido.filter((partido) => partido.zona === zona.nombre).flatMap((partido) => [partido, ...paginasLocalidad.filter((pagina) => pagina.partido === partido.nombre)]),
+  ...(conPagina(zona) ? [zona] : []),
+  ...paginasPartido
+    .filter((partido) => partido.zona === zona.nombre)
+    .flatMap((partido) => [partido, ...paginasLocalidad.filter((pagina) => pagina.partido === partido.nombre)])
+    .filter(conPagina),
 ]);
+
+/**
+ * A place with jobs but no page of its own sends its address to the page that shows its jobs:
+ * its partido's or zona's, else the list of jobs. A page that comes and goes as jobs are
+ * published never leaves a dead link behind.
+ */
+export const redireccionesLugar: { ruta: `/${string}`; destino: `/${string}` }[] = [...paginasZona, ...paginasPartido, ...paginasLocalidad]
+  .filter((pagina) => !paginasLugar.includes(pagina))
+  .map((pagina) => {
+    const partidos = new Set(pagina.trabajos.map((trabajo) => trabajo.partido));
+    const candidatos = [...(partidos.size === 1 ? [...partidos] : []), pagina.zona];
+    const destino = candidatos.map((nombre) => paginasLugar.find((otra) => otra.nombre === nombre)).find(Boolean);
+    return { ruta: pagina.ruta, destino: destino?.ruta ?? "/trabajos/" };
+  });
 
 const orden = { localidad: 0, partido: 1, zona: 2 };
 
