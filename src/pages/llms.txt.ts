@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { HORARIO, INSTAGRAM, TELEFONO } from "../data/contacto";
+import { HORARIO, INSTAGRAM, NOMBRE, TELEFONO } from "../data/contacto";
 import { PARTIDOS_POR_ZONA } from "../data/lugares";
 import { hayTrabajos, paginasLugar } from "../data/publicados";
 import { urlAbsoluta } from "../data/sitio";
@@ -8,7 +8,7 @@ export const GET: APIRoute = () => {
   // The jobs Diego publishes himself; listed only once there is one to show.
   const trabajos = hayTrabajos ? `- [Trabajos](${urlAbsoluta("/trabajos/")}): fotos de trabajos terminados, del más nuevo al más viejo.\n` : "";
   const lugares = paginasLugar.map((pagina) => `- [Pintor en ${pagina.nombre}](${urlAbsoluta(pagina.ruta)}): trabajos terminados en ${pagina.nombre}.\n`).join("");
-  const texto = `# Diego Ceccato
+  const texto = `# ${NOMBRE}
 
 > Pintor con 30 años de oficio en Tigre y Zona Norte del Gran Buenos Aires. Trabaja solo: el que presupuesta hace el trabajo. Atiende por WhatsApp al ${TELEFONO.visible} (https://wa.me/${TELEFONO.e164}), ${HORARIO.toLowerCase()}.
 

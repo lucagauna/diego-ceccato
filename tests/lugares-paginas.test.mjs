@@ -35,7 +35,7 @@ test("each place with a job has its own page, titled for the search, showing its
     const ruta = rutaDe(nombre);
     assert.ok(await existe(ruta), `dist/${ruta}index.html is missing`);
     const html = await leer(ruta);
-    assert.match(html, new RegExp(`<title>Pintor en ${comoHtml(nombre)} · Diego Ceccato</title>`));
+    assert.match(html, new RegExp(`<title>Pintor en ${comoHtml(nombre)} · Diego Ceccato Pintor</title>`));
     assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1);
     assert.match(html, new RegExp(`<h1[^>]*>Pintor en ${comoHtml(nombre)}</h1>`), `${ruta} h1 does not name the place`);
     assert.match(html, new RegExp(`<link rel="canonical" href="${RAIZ}/${ruta}"`));

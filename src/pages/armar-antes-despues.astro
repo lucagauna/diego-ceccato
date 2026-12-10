@@ -4,7 +4,7 @@
  * Everything happens in the browser; the photos never leave the phone.
  */
 import Herramienta from "../layouts/Herramienta.astro";
-import { INSTAGRAM, NOMBRE } from "../data/contacto";
+import { INSTAGRAM, NOMBRE_DIEGO } from "../data/contacto";
 import { LIENZO } from "../components/Composicion";
 import { ruta } from "../data/sitio";
 
@@ -16,7 +16,7 @@ const usuario = `@${new URL(INSTAGRAM).pathname.replaceAll("/", "")}`;
       class="armar"
       data-armar
       data-logo={ruta("/img/marca/isotipo-dc-sobre-oscuro.svg")}
-      data-nombre={NOMBRE}
+      data-nombre={NOMBRE_DIEGO}
       data-usuario={usuario}
     >
       <h1>Antes y después para Instagram</h1>

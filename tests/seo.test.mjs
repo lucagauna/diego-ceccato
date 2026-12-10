@@ -41,7 +41,7 @@ for (const ruta of ["pintura/", "arreglos-del-hogar/"]) {
     const negocio = datos[0];
     assert.equal(negocio["@context"], "https://schema.org");
     assert.equal(negocio["@type"], "HousePainter");
-    assert.equal(negocio.name, "Diego Ceccato");
+    assert.equal(negocio.name, "Diego Ceccato Pintor");
     assert.equal(negocio.telephone, "+5491134883317");
     assert.equal(negocio.url, `${SITIO}/pintura/`);
     assert.ok(Array.isArray(negocio.areaServed) && negocio.areaServed.length >= 7);
@@ -143,7 +143,7 @@ test("sitemap lists every built page with its canonical URL", async () => {
 
 test("llms.txt describes the business and links the service pages", async () => {
   const llms = await leer("llms.txt");
-  assert.match(llms, /^# Diego Ceccato/m);
+  assert.match(llms, /^# Diego Ceccato Pintor$/m);
   assert.match(llms, /pintura/i);
   assert.doesNotMatch(llms, /batería/i);
   assert.match(llms, new RegExp(`${SITIO}/pintura/`));

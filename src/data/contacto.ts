@@ -1,6 +1,10 @@
 /** Single source of truth for how people reach Diego. Every page and profile must match these values. */
 
-export const NOMBRE = "Diego Ceccato";
+/** The business name, the same one the Google Business Profile shows. */
+export const NOMBRE = "Diego Ceccato Pintor";
+
+/** Diego himself: the person, and the name the logo carries. */
+export const NOMBRE_DIEGO = "Diego Ceccato";
 
 export const TELEFONO = {
   /** How the number is written on screen. */

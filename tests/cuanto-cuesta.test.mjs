@@ -16,7 +16,7 @@ test("the pricing page is built as a directory index", async () => {
 
 test("the pricing page answers the search in its title and its one h1", async () => {
   const html = await leer(RUTA);
-  assert.match(html, /<title>Cuánto cuesta pintar en Tigre y Zona Norte · Diego Ceccato<\/title>/);
+  assert.match(html, /<title>Cuánto cuesta pintar en Tigre y Zona Norte · Diego Ceccato Pintor<\/title>/);
   const h1s = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/g) ?? [];
   assert.equal(h1s.length, 1);
   assert.match(h1s[0], /cuesta pintar/);

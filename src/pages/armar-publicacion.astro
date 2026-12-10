@@ -4,7 +4,7 @@
  * Everything happens in the browser; the photos never leave the phone.
  */
 import Herramienta from "../layouts/Herramienta.astro";
-import { HORARIO, INSTAGRAM, NOMBRE, TELEFONO, listarZonas } from "../data/contacto";
+import { HORARIO, INSTAGRAM, NOMBRE_DIEGO, TELEFONO, listarZonas } from "../data/contacto";
 import { ruta } from "../data/sitio";
 
 const usuario = `@${new URL(INSTAGRAM).pathname.replaceAll("/", "")}`;
@@ -23,7 +23,7 @@ const tipos = [
     class="armador"
     data-armador
     data-logo={ruta("/img/marca/isotipo-dc-sobre-oscuro.svg")}
-    data-nombre={NOMBRE}
+    data-nombre={NOMBRE_DIEGO}
     data-usuario={usuario}
     data-telefono={TELEFONO.visible}
     data-horario={HORARIO}

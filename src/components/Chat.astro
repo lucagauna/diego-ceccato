@@ -4,6 +4,8 @@
  * Bubbles arrive one after the other on load; reduced motion shows them in place.
  * `marco="telefono"` draws the panel as a phone screen.
  */
+import { NOMBRE } from "../data/contacto";
+
 interface Burbuja {
   de: "vos" | "diego";
   texto?: string;
@@ -21,7 +23,7 @@ const { mensajes, marco = "panel", class: extra = "" } = Astro.props;
 ---
 
 <div class:list={["chat", `chat--${marco}`, extra]} aria-label="Ejemplo de conversación">
-  {marco === "telefono" && <span class="chat__barra" aria-hidden="true">Diego Ceccato</span>}
+  {marco === "telefono" && <span class="chat__barra" aria-hidden="true">{NOMBRE}</span>}
   <div class="chat__hilo">
     {mensajes.map((m, i) => (
       <p class:list={["burbuja", `burbuja--${m.de}`, { "burbuja--foto": m.foto }]} style={`--i: ${i}`}>

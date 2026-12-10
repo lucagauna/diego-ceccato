@@ -5,7 +5,7 @@
  * right on desktop; on phones the fixed bar carries it.
  */
 import BotonWhatsApp from "../BotonWhatsApp.astro";
-import { NOMBRE, type Detalle, type Origen } from "../../data/contacto";
+import { NOMBRE_DIEGO, type Detalle, type Origen } from "../../data/contacto";
 import { muestras } from "../Muestras";
 import { ruta } from "../../data/sitio";
 import { hayTrabajos } from "../../data/publicados";
@@ -26,7 +26,7 @@ const activa = (clase: string) => (seccion === "pintura" && clase === "azul") ||
   <div class="contenedor cabecera__fila">
     <a class="cabecera__marca" href={ruta("/")}>
       <img src={ruta("/img/marca/isotipo-dc-sobre-oscuro.svg")} alt="" width="58" height="36" />
-      <span>{NOMBRE}</span>
+      <span>{NOMBRE_DIEGO}</span>
     </a>
     <nav class="links" aria-label="Secciones del sitio">
       {muestras.map((m) => (

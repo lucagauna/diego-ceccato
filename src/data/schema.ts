@@ -2,7 +2,7 @@
  * schema.org structured data. Only facts Diego confirmed go here.
  * The home address is never published: the business is service-area only.
  */
-import { NOMBRE, PERFILES, TELEFONO } from "./contacto";
+import { NOMBRE, NOMBRE_DIEGO, PERFILES, TELEFONO } from "./contacto";
 import { PARTIDOS_POR_ZONA } from "./lugares";
 import { urlAbsoluta } from "./sitio";
 import type { Foto, Trabajo } from "./trabajos";
@@ -65,7 +65,7 @@ export function personaDiego() {
     "@context": "https://schema.org",
     "@type": "Person",
     "@id": `${SITIO}/#diego`,
-    name: NOMBRE,
+    name: NOMBRE_DIEGO,
     url: `${SITIO}/`,
     telephone: `+${TELEFONO.e164}`,
     sameAs: PERFILES,
